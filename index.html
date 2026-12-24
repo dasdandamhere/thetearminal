@@ -163,10 +163,6 @@ kbd{padding:2px 8px;border:1px solid var(--border);border-radius:5px;background:
 [data-ui=squad] h1{font-weight:600}
 [data-ui=squad] .drop{border-style:dashed}
 [data-ui=squad] .mw{display:none}
-[data-ui=squad] .trio{display:flex;gap:10px}
-[data-ui=squad] .trio canvas{width:64px;height:64px;image-rendering:pixelated;border:3px solid var(--border);border-radius:16px;animation:hop 1.6s ease-in-out infinite}
-[data-ui=squad] .trio canvas:nth-child(2){animation-delay:.2s}
-[data-ui=squad] .trio canvas:nth-child(3){animation-delay:.4s}
 @keyframes hop{50%{transform:translateY(-9px)}}
 @media(max-width:720px){[data-ui=squad] main{padding-top:30vh}}
 @media(max-width:720px){
@@ -178,9 +174,71 @@ body{grid-template-columns:1fr;padding-bottom:68px}
 .row{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+#lock{position:fixed;inset:0;z-index:999;background:#fff;touch-action:manipulation;user-select:none}
+#lock input{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px}
+#crew{position:fixed;inset:0;z-index:92;overflow:hidden;pointer-events:none}
+.guy{position:absolute;left:0;top:0;width:80px;height:96px}
+.guy::before{content:"";position:absolute;left:18px;bottom:-4px;width:44px;height:9px;border-radius:50%;background:#0005}
+.guy>b,.guy i{position:absolute;inset:0;transform-origin:50% 100%}
+.guy i{animation:breathe 1.2s ease-in-out infinite}
+.guy i,.stk{filter:drop-shadow(3px 0 #fff) drop-shadow(-3px 0 #fff) drop-shadow(0 3px #fff) drop-shadow(0 -3px #fff) drop-shadow(0 4px 3px #0006)}
+.guy span{position:absolute;overflow:hidden;transform-origin:50% 14%}
+.guy span::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset -3px -5px 6px #0006,inset 3px 4px 5px #fff5}
+.guy canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.guy.run i{animation:bob .17s ease-in-out infinite alternate}
+.guy.run .a,.guy.run .lb{animation:sw .17s linear infinite alternate}
+.guy.run .b,.guy.run .la{animation:sw .17s linear infinite alternate-reverse}
+.guy.up .a{transform:rotate(150deg)}.guy.up .b{transform:rotate(-150deg)}
+.guy.wave .b{animation:wv .28s ease-in-out infinite alternate}
+.guy.dance i{animation:sway .35s ease-in-out infinite alternate}
+.guy.dance .a{animation:sw .35s infinite alternate}.guy.dance .b{animation:wv .35s infinite alternate}
+.guy.sleep i{animation:sleep 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-3px)}}
+@keyframes bob{from{transform:rotate(var(--lean,0deg))}to{transform:translateY(-10px) rotate(var(--lean,0deg))}}
+@keyframes sw{from{transform:rotate(40deg)}to{transform:rotate(-40deg)}}
+@keyframes wv{from{transform:rotate(-115deg)}to{transform:rotate(-165deg)}}
+@keyframes sway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@keyframes sleep{0%,100%{transform:rotate(9deg)}50%{transform:rotate(9deg) translateY(2px)}}
+.boom{position:absolute;left:0;top:0;font-size:22px}
+.fire{transform-box:fill-box;transform-origin:50% 0;animation:fire .09s infinite alternate}
+@keyframes fire{from{transform:scaleY(.6)}to{transform:scaleY(1.3)}}
+.word{position:absolute;left:0;top:0;white-space:nowrap;font:600 34px 'Fredoka',ui-rounded,sans-serif;color:#ff5c93}
+#again{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:96;font-size:18px}
+[data-ui=squad] .trio{display:flex;gap:22px;justify-content:center;padding-top:8px}
+.trio .guy{position:relative;cursor:pointer;flex:none}
+.hold,.board{position:absolute;font-style:normal;font-size:36px}
+.hold{left:22px;top:-46px}.board{left:18px;bottom:-22px}
+.view>*{animation:popin .55s cubic-bezier(.2,1.5,.4,1) backwards}
+.view>:nth-child(2){animation-delay:.07s}.view>:nth-child(3){animation-delay:.14s}.view>:nth-child(4){animation-delay:.21s}.view>:nth-child(n+5){animation-delay:.28s}
+@keyframes popin{from{opacity:0;transform:translateY(24px) scale(.9)}}
+#v-launch h1 em{display:inline-block;font-style:normal;white-space:pre;animation:jelly 3.5s ease-in-out infinite}
+@keyframes jelly{8%{transform:translateY(-12px) scale(.9,1.2)}16%{transform:translateY(0) scale(1.2,.85)}22%,100%{transform:none}}
+[data-ui=squad] .drop{animation:glow 2.6s ease-in-out infinite;transition:scale .25s,rotate .25s}
+[data-ui=squad] .drop:hover{scale:1.02;rotate:-.5deg}
+@keyframes glow{50%{box-shadow:0 0 32px #ff8ac477;border-color:#7be7ff}}
+.btn:hover:not(:disabled){animation:wiggle .45s}.btn:active:not(:disabled){scale:.88}
+@keyframes wiggle{25%{rotate:-4deg}75%{rotate:4deg}}
+#go:not(:disabled){animation:beat .9s ease-in-out infinite}
+@keyframes beat{50%{scale:1.08;box-shadow:0 0 22px var(--accent)}}
+.rail{z-index:3!important}
+.hat{display:none;position:absolute;left:6px;top:-15px;width:40px;height:28px;z-index:2;rotate:-14deg}
+.xmas .hat{display:block}
+.trio .guy{touch-action:none;user-select:none}
+.say{position:absolute;left:50%;bottom:104%;translate:-50% 0;z-index:3;white-space:nowrap;background:#fff;color:#3b2a78;border-radius:14px;padding:3px 10px;font:600 13px 'Fredoka',system-ui,sans-serif;font-style:normal;animation:popin .35s}
+.still .guy,.still .guy *,.still .view>*,.still h1 em,.still .drop,.still #go{animation:none!important}
 </style>
 </head>
 <body>
+<div id="lock"><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Unlock"></div>
+<script>
+(()=>{const l=document.getElementById('lock'),f=l.querySelector('input');let on=true,n=0;
+try{const o=JSON.parse(localStorage.getItem('tearminal.v2')||'{}');if(o.lock===0||o.lock===false)on=false}catch{}
+l.hidden=!on;
+['keydown','paste','drop','dragenter','dragover','pointerdown'].forEach(t=>addEventListener(t,e=>{if(!on)return;if(t==='drop'||t==='dragover')e.preventDefault();e.stopImmediatePropagation()},true));
+l.addEventListener('click',()=>{if(++n>=15)f.focus()});
+f.addEventListener('input',e=>{e.stopPropagation();if(f.value.toLowerCase().endsWith('trymetuff')){on=false;l.hidden=true;f.blur();dispatchEvent(new Event('unlocked'))}});
+})();
+</script>
 <canvas id="sq" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-launch" viewBox="0 0 24 24"><path d="M12 16V4m0 0L8 8m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
@@ -303,6 +361,13 @@ body{grid-template-columns:1fr;padding-bottom:68px}
     <label class="sw"><span>Launch right after I pick a file</span><input type="checkbox" data-s="auto"></label>
     <label class="sw"><span>Capture console and errors<div class="d">Sends logs from launched pages to the Console tab.</div></span><input type="checkbox" data-s="console"></label>
   </div>
+  <h2>White page</h2>
+  <div class="box"><label class="sw"><span>Start on a white page<div class="d">Click 15 times, then type the password.</div></span><input type="checkbox" data-s="lock"></label></div>
+  <h2>Holidays</h2>
+  <div class="box"><label class="sw"><span>Snow and Santa hats<div class="d">Shows up in December, in the Squad interface.</div></span><input type="checkbox" data-s="fest"></label></div>
+  <h2>Characters</h2>
+  <div class="box"><label class="sw"><span>Cursor<div class="d">One of your three. On a phone, a face pops where you tap in Squad.</div></span><select data-s="cur"><option value="auto">Take turns</option><option value="0">Thorn</option><option value="1">Yeeish</option><option value="2">DasDanDam</option><option value="off">Normal cursor</option></select></label>
+  <label class="sw"><span>Animations<div class="d">Stickers, launch scene and page effects.</div></span><input type="checkbox" data-s="fx"></label></div>
   <h2>Shortcuts</h2>
   <div class="box">
     <div class="sw"><span>Switch section</span><span><kbd>1</kbd> to <kbd>6</kbd></span></div>
@@ -312,7 +377,7 @@ body{grid-template-columns:1fr;padding-bottom:68px}
     <div class="sw"><span>Close preview</span><kbd>Esc</kbd></div>
   </div>
   <h2>Data</h2>
-  <div class="box"><p id="store" class="d"></p><button class="btn" id="reset">Reset settings</button></div>
+  <div class="box"><p id="store" class="d"></p><p class="d">Move everything to another device: settings, library, editor code and game saves.</p><p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn pri" id="x-out">Export everything</button><label class="btn">Import<input type="file" id="x-in" accept=".zip" hidden></label><button class="btn" id="reset">Reset settings</button></p><p id="x-msg" role="status"></p><p id="x-done" style="display:flex;flex-wrap:wrap;gap:8px"></p></div>
 </section>
 </main>
 
@@ -546,7 +611,7 @@ const say = (m, k = '') => { const s = $('#status'); s.textContent = m; s.classN
 
 // ── settings ─────────────────────────────────────────────
 const DEF = {
-  theme: 0, ui: 'modern', console: 1, mode: 'cloak', remember: 1, auto: 0, count: 0, confirmLeave: 0,
+  lock: 1, fest: 1, fx: 1, cur: 'auto', theme: 0, ui: 'modern', console: 1, mode: 'cloak', remember: 1, auto: 0, count: 0, confirmLeave: 0,
   cloak: { on: 0, title: '', icon: '', blurOnly: 0, launched: 1 },
   panic: { on: 0, key: '`', url: 'https://classroom.google.com', act: 'go' }
 };
@@ -789,11 +854,13 @@ async function buildZip(src) {
 
 // ── launching ────────────────────────────────────────────
 let sel = null, tab = 'file', pvUrl = '';
-async function run(src) {
+async function run(src, now) {
+  if (launching) return;
+  if (!now && fxOn()) { launching = true; try { await Promise.race([smash(), new Promise(r => addEventListener('pointerdown', r, { once: true }))]); } finally { launching = false; } }
   const mode = S.mode, needsWin = ['cloak', 'direct', 'blob'].includes(mode);
   // Open the window first, inside the click, so pop-up blockers allow it.
   const win = needsWin ? open('about:blank', '_blank') : null;
-  if (needsWin && !win) return say('Your browser blocked the new tab. Allow pop-ups for this page, then launch again.', 'err');
+  if (needsWin && !win) return offerOpen(src), say('Your browser blocked the new tab. Allow pop-ups for this page, then launch again.', 'err');
   $('#go').disabled = true; say('Preparing…');
   try {
     let blob = src.blob;
@@ -1179,34 +1246,87 @@ function spawnShot() {
 
 // ── simulation ───────────────────────────────────────────
 let time = 0, meetCool = 0;
+// ── playthings: snacks, a ball, dust ─────────────────────
+const treats = [], roll = { axis: V(1, 0, 0), v: 0 }, ballPivot = new THREE.Group();
+const ball = mk(new THREE.IcosahedronGeometry(1.3, 0), std(0xff8ac4, { emissive: 0x55103a, flatShading: true }), R + 1.3);
+ballPivot.add(ball); ballPivot.rotation.set(.3, 0, -.25); scene.add(ballPivot);
+const dustG = new THREE.SphereGeometry(.35, 6, 5), dustM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .6 });
+const dust = p => {
+  const m = new THREE.Mesh(dustG, dustM), up = p.clone().normalize(); let t = 0; m.position.copy(p); scene.add(m);
+  fx.push(dt => { t += dt; m.position.addScaledVector(up, dt * 2); m.scale.setScalar(1 + t * 1.5 - t * t * 6); if (t < .4) return true; scene.remove(m); return false; });
+};
+const talk = (c, t, w = 4.5) => float(bubble(t), wp(c.holder).multiplyScalar(1.12), w, w / 2, 1.6);
+const act = (c, name, dur) => { c.act = name; c.ai = dur; };
+function think(c) {
+  const r = Math.random();
+  act(c, r < .45 ? 'walk' : r < .57 ? 'wave' : r < .67 ? 'look' : r < .76 ? 'sit' : r < .82 ? 'nap' : r < .86 ? 'dance' : 'ball', rnd(1.5, 4));
+  c.tn = rnd(-1, 1) * 1.2;
+}
+function steer(c, target) {
+  c.pivot.updateMatrixWorld();
+  const l = c.pivot.worldToLocal(target.clone()), want = Math.atan2(l.x, l.z);
+  return { d: Math.atan2(Math.sin(want - c.h), Math.cos(want - c.h)), dist: Math.acos(Math.max(-1, Math.min(1, l.y / l.length()))) * R };
+}
+function kick(from) {
+  const p = wp(ball), up = p.clone().normalize(), dir = p.clone().sub(from);
+  dir.addScaledVector(up, -dir.dot(up)); if (dir.lengthSq() < .01) return;
+  roll.axis.crossVectors(up, dir).normalize(); roll.v = 17;
+}
+function play(dt) {
+  treats.forEach(m => { m.rotation.y += dt * 3; });
+  if (roll.v > .2) { ballPivot.rotateOnWorldAxis(roll.axis, roll.v * dt / R); ball.rotateX(roll.v * dt); roll.v *= Math.exp(-dt * 1.2); }
+  ball.position.y = R + 1.3 + Math.abs(Math.sin(time * 9)) * roll.v * .12;
+}
 function step(c, i, dt) {
-  let fwd = 0, turn = 0; const run = keys.shift ? 1.8 : 1;
+  let fwd = 0, turn = 0, run = keys.shift ? 1.8 : 1;
   if (c === sel) {
     fwd = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) + joy.y;
     turn = (keys.a || keys.arrowleft ? 1 : 0) - (keys.d || keys.arrowright ? 1 : 0) - joy.x;
   } else {
-    c.ai -= dt; if (c.ai <= 0) { c.ai = rnd(1, 3.5); c.go = Math.random() < .75; c.tn = rnd(-1, 1) * 1.6; }
-    fwd = c.go ? .55 : 0; turn = c.tn * (c.go ? .5 : .2);
+    c.ai -= dt; if (c.ai <= 0 || !c.act) think(c);
+    let goal = null;
+    if (treats.length) { const p = wp(c.holder); goal = treats.reduce((a, b) => p.distanceTo(a.position) < p.distanceTo(b.position) ? a : b).position; run = 1.7; }
+    else if (c.act === 'ball') goal = wp(ball);
+    if (goal) { const g = steer(c, goal); turn = Math.max(-1.8, Math.min(1.8, g.d * 2)); fwd = Math.abs(g.d) < 1.2 ? 1 : .2; }
+    else if (c.act === 'walk') { fwd = .6; turn = c.tn * .5; }
   }
   fwd = Math.max(-1, Math.min(1, fwd));
   if (c.dance > 0) { c.dance -= dt; fwd = turn = 0; }
   c.h += turn * 2.4 * dt; c.holder.rotation.y = c.h;
-  // walking on a sphere: rotate the pivot around the axis perpendicular to the heading
   if (fwd) c.pivot.rotateOnAxis(AX.set(Math.cos(c.h), 0, -Math.sin(c.h)), fwd * 5.2 * run * dt / R);
-  c.t += dt * 9 * fwd * run; c.m += (Math.abs(fwd) - c.m) * Math.min(1, dt * 10);
-  const s = Math.sin(c.t) * c.m, P = c.p;
-  P.ll.rotation.x = s * .9; P.rl.rotation.x = -s * .9; P.la.rotation.x = -s * .8; P.ra.rotation.x = s * .8;
-  if (c.dance > 0) { P.la.rotation.x = P.ra.rotation.x = -2.7 + Math.sin(time * 16) * .35; c.body.rotation.y += dt * 8; }
+  c.t += dt * 10 * fwd * run; c.m += (Math.abs(fwd) - c.m) * Math.min(1, dt * 10);
+  const s = Math.sin(c.t) * c.m, P = c.p, k = Math.min(1, dt * 12);
+  const a = c.dance > 0 ? 'dance' : (!fwd && c !== sel) ? c.act : 'walk', low = a === 'sit' || a === 'nap';
+  // left leg, right leg, left arm, right arm, arm spread L, arm spread R, head turn, head tilt
+  const T = [s * .9, -s * .9, -s * 1.1, s * 1.1, .14, -.14, 0, Math.sin(time * 2 + i) * .08];
+  if (a === 'dance') { const w = Math.sin(time * 14); T[0] = w * .6; T[1] = -w * .6; T[2] = -2.8 + w * .4; T[3] = -2.8 - w * .4; T[4] = .4; T[5] = -.4; T[7] = w * .2; }
+  if (a === 'wave') { T[5] = -2.5 + Math.sin(time * 14) * .4; T[7] = .18; }
+  if (a === 'look') T[6] = Math.sin(time * 2.5 + i) * .9;
+  if (low) { T[0] = T[1] = -1.5; T[2] = T[3] = -.45; if (a === 'nap') T[7] = .4; }
+  if (c.y > .3) { T[2] = T[3] = -2.8; T[0] = -.6; T[1] = .35; }
+  [[P.ll, 'x'], [P.rl, 'x'], [P.la, 'x'], [P.ra, 'x'], [P.la, 'z'], [P.ra, 'z'], [P.head, 'y'], [P.head, 'z']].forEach(([o, ax], n) => { o.rotation[ax] += (T[n] - o.rotation[ax]) * k; });
+  P.head.rotation.x = -Math.abs(s) * .1;
+  c.low = (c.low || 0) + ((low ? 1 : 0) - (c.low || 0)) * k; c.body.position.y = -7 * S * c.low;
+  if (a === 'nap' && (c.z = (c.z || 0) - dt) < 0) { c.z = 1.2; talk(c, 'z z', 3); }
+  c.body.rotation.z = Math.sin(c.t) * .11 * c.m; c.body.rotation.x = .2 * c.m * (run - .6);
+  if (c.dance > 0) c.body.rotation.y += dt * 8;
   else { c.body.rotation.y %= 6.2832; c.body.rotation.y -= c.body.rotation.y * Math.min(1, dt * 8); }
-  P.head.rotation.z = Math.sin(time * 2 + i) * .06; P.head.rotation.x = -Math.abs(s) * .08;
+  const air = c.y > 0;
   c.vy -= 30 * dt; c.y = Math.max(0, c.y + c.vy * dt); if (c.y === 0 && c.vy < 0) c.vy = 0;
-  c.holder.position.y = R + c.y + Math.abs(s) * .25 + (c.dance > 0 ? Math.abs(Math.sin(time * 8)) * 1.2 : 0);
+  if (air && c.y === 0) { c.sq = .3; dust(wp(c.holder)); }
+  c.sq = (c.sq || 0) * Math.exp(-dt * 9);
+  c.body.scale.set(S * (1 + c.sq * .7), S * (1 - c.sq + Math.sin(time * 3 + i) * .02), S * (1 + c.sq * .7));
+  c.holder.position.y = R + c.y + Math.abs(s) * .35 + (c.dance > 0 ? Math.abs(Math.sin(time * 8)) * 1.2 : 0);
+  if (run > 1.2 && c.m > .5 && (c.puff = (c.puff || 0) - dt) < 0) { c.puff = .14; dust(wp(c.holder)); }
+  const p = wp(c.holder), n = treats.findIndex(m => m.position.distanceTo(p) < 3);
+  if (n >= 0) { scene.remove(treats.splice(n, 1)[0]); c.got = (c.got || 0) + 1; jump(c); float(heart(), p, 2.6); talk(c, 'nom x' + c.got); }
+  if (wp(ball).distanceTo(p) < 3.2) kick(p);
 }
 function chase(dt) {
   const p = wp(fol.holder), up = p.clone().normalize(), f = fol.holder.getWorldDirection(V());
-  cam.position.lerp(p.clone().addScaledVector(up, 6.5).addScaledVector(f, -11), 1 - Math.pow(.002, dt));
+  cam.position.lerp(p.clone().addScaledVector(up, 14).addScaledVector(f, -20), 1 - Math.pow(.002, dt));
   cam.up.lerp(up, 1 - Math.pow(.01, dt)).normalize();
-  cam.lookAt(p.clone().addScaledVector(f, 3).addScaledVector(up, 1.5));
+  cam.lookAt(p.clone().addScaledVector(f, 2).addScaledVector(up, 6));
 }
 function rocketStep(dt) {
   if (!rk.st) return; rk.t += dt;
@@ -1215,10 +1335,14 @@ function rocketStep(dt) {
   else if (rk.st === 3 && rk.t > 2) { rocket.position.copy(home); rocket.visible = true; rk.st = 0; float(bubble('Back!'), wp(rocket).multiplyScalar(1.1), 5, 2.5); }
 }
 function meet(dt) {
-  meetCool -= dt; if (meetCool > 0) return;
+  meetCool -= dt; if (meetCool > 0 || treats.length) return;
   for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) {
-    const pa = wp(chars[a].holder), pb = wp(chars[b].holder);
-    if (pa.distanceTo(pb) < 4.5) { meetCool = 4; jump(chars[a]); jump(chars[b]); float(heart(), pa.lerp(pb, .5), 2.4, 2.4, 2.4); return; }
+    const x = chars[a], y = chars[b], pa = wp(x.holder), pb = wp(y.holder);
+    if (pa.distanceTo(pb) < 5) {
+      meetCool = 6;
+      [[x, pb], [y, pa]].forEach(([c, other]) => { if (c !== sel) { c.h += steer(c, other).d; act(c, 'wave', 2); } jump(c); });
+      talk(x, 'hi!'); float(heart(), pa.lerp(pb, .5), 2.4, 2.4, 2.4); return;
+    }
   }
 }
 function frame(now) {
@@ -1227,7 +1351,7 @@ function frame(now) {
   moonP.rotation.y += dt * .15; stars.rotation.y += dt * .004; ring.rotation.z += dt * .01;
   moonPop = Math.max(0, moonPop - dt * 1.6); moon.scale.setScalar(1 + .3 * Math.sin(Math.PI * moonPop));
   stars.material.opacity = .75 + .25 * Math.sin(time * 2);
-  rocketStep(dt); meet(dt); fx = fx.filter(f => f(dt)); chase(dt); if ((folT -= dt) < 0) { folT = 12; fol = chars[(chars.indexOf(fol) + 1) % 3]; }
+  rocketStep(dt); play(dt); meet(dt); fx = fx.filter(f => f(dt)); chase(dt); if ((folT -= dt) < 0) { folT = 12; fol = chars[(chars.indexOf(fol) + 1) % 3]; }
   if (shot) { shot.position.addScaledVector(shot.userData.vel, dt); if ((shot.userData.life -= dt) < 0) { scene.remove(shot); shot = null; } }
   else if ((shotT -= dt) < 0) { shotT = rnd(6, 11); spawnShot(); }
   renderer.render(scene, cam); raf = requestAnimationFrame(frame);
@@ -1245,16 +1369,28 @@ function frame(now) {
   const dance = () => chars.forEach(c => { c.dance = 2; });
   function click(x, y) {
     ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); rc.setFromCamera(ndc, cam);
-    const hit = rc.intersectObjects([...chars.map(c => c.holder), moon, rocket, ...(shot ? [shot] : [])], true)[0]; if (!hit) return;
+    const hit = rc.intersectObjects([...chars.map(c => c.holder), moon, rocket, ball, ...(shot ? [shot] : [])], true)[0];
+    if (hit && hit.object === ball) return kick(cam.position);
+    if (!hit) {
+      const p = rc.ray.intersectSphere(new THREE.Sphere(V(), R), V()); if (!p) return;
+      if (treats.length >= 5) scene.remove(treats.shift());
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(1), std(0xffd36e, { emissive: 0x8a6a10, flatShading: true }));
+      m.position.copy(p).multiplyScalar((R + 1) / R); scene.add(m); treats.push(m); return;
+    }
     let o = hit.object; while (o && !o.userData.kind) o = o.parent; if (!o) return;
     const k = o.userData.kind;
-    if (k === 'char') { const c = chars[o.userData.i]; fol = c; jump(c); float(heart(), wp(c.holder), 2.6); }
+    if (k === 'char') { const c = chars[o.userData.i]; fol = c; folT = 12; jump(c); float(heart(), wp(c.holder), 2.6);
+      const n = c.taps = (c.taps || 0) + 1;
+      if (n % 3 === 0) c.dance = 1.8; else act(c, n % 3 === 1 ? 'wave' : 'sit', 2.5);
+      talk(c, ['yay!', 'hehe', 'boop!', 'play?'][n % 4]); }
     else if (k === 'moon') { moonPop = 1; float(bubble('hi!'), wp(moon), 8, 4); }
     else if (k === 'rocket' && !rk.st) { rk.st = 1; rk.t = 0; float(bubble('3 2 1!'), wp(rocket), 6, 3, 2.2); }
     else if (k === 'star') { float(heart(), shot.position, 4); toast('Wish made!'); scene.remove(shot); shot = null; }
   }
+  toast('Tap the ground for a snack, or tap a friend or the ball');
   frame.last = performance.now(); chase(1000); raf = requestAnimationFrame(frame);
-  return { cheer, oops, dance, click, tears, stop() { cancelAnimationFrame(raf); removeEventListener('resize', resize); renderer.dispose(); } };
+  const blast = () => { if (!rk.st) { rk.st = 1; rk.t = 1.6; } };
+  return { blast, cheer, oops, dance, click, tears, stop() { cancelAnimationFrame(raf); removeEventListener('resize', resize); renderer.dispose(); } };
 }
 async function squadOn(on) {
   if (!on) { if (squad) { squad.stop(); squad = null; } return; }
@@ -1275,11 +1411,392 @@ SKINS.forEach(src => {   // the trio that replaces the mascot on the drop zone
   img.onload = () => { const g = cv.getContext('2d'); g.drawImage(img, 8, 8, 8, 8, 0, 0, 8, 8); g.drawImage(img, 40, 8, 8, 8, 0, 0, 8, 8); };
   img.src = src; $('.trio').append(cv);
 });
-addEventListener('pointerdown', e => { if (squad && /^(MAIN|SECTION|BODY|HTML|CANVAS)$/.test(e.target.tagName)) squad.click(e.clientX, e.clientY); });
+addEventListener('click', e => { if (squad && /^(MAIN|SECTION|BODY|HTML|CANVAS)$/.test(e.target.tagName)) squad.click(e.clientX, e.clientY); });
 
 $$('.mascot').forEach(i => { i.src = MASCOT; });
 $$('select[data-s=mode]').forEach(s => s.append(...MODES.map(([v, t]) => h('option', { value: v }, t))));
 applyTheme(S.theme, 1); bind(); sync(); renderCnt(); go('launch'); setUI(S.ui); refreshLib();
+// ── crew: the three skins as 2D sprites ──────────────────
+let launching = false, lastBtn = null, dragCrew = null, idleT;
+const crewBox = document.body.appendChild(h('div', { id: 'crew', 'aria-hidden': 'true' }));
+const fxOn = () => S.fx && S.ui === 'squad' && !document.hidden && $('#lock')?.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+// stickers built from each skin's own pixels: big head, tiny body, rounded corners
+const imgs = SKINS.map(src => Object.assign(new Image(), { src }));
+// class, skin u v, overlay u v, skin w h, rows kept, x, y, width, height, corner radius
+const PARTS = [['la',4,20,4,36,4,12,5,26,78.5,14,17.5,4],['lb',20,52,4,52,4,12,5,40,78.5,14,17.5,4],['t',20,20,20,36,8,12,7,26,54,28,24.5,5],['hd',8,8,40,8,8,8,8,12,0,56,56,15],['a',44,20,44,36,4,12,7,12,55,14,24.5,5],['b',36,52,52,52,4,12,7,54,55,14,24.5,5]];
+const HAT = `<svg viewBox="0 0 40 28"><path d="M6 22Q10 1 26 4Q36 6 37 17L29 12Q30 18 32 22z" fill="#e8344e"/><rect x="3" y="20" width="32" height="8" rx="4" fill="#fff"/><circle cx="35" cy="18" r="4.5" fill="#fff"/></svg>`;
+function guy(i, x, y) {
+  const body = h('i', {}), g = h('div', { class: 'guy' }, h('b', {}, body)), img = imgs[i];
+  PARTS.forEach(([c, u, v, ou, ov, sw, sh, dh, px, py, w, ht, rad]) => {
+    const cv = h('canvas', { width: sw, height: dh });
+    const paint = () => { const k = cv.getContext('2d'); k.imageSmoothingEnabled = false; k.drawImage(img, u, v, sw, sh, 0, 0, sw, dh); k.drawImage(img, ou, ov, sw, sh, 0, 0, sw, dh); };
+    img.complete ? paint() : img.addEventListener('load', paint, { once: true });
+    const p = h('span', { class: c, style: `left:${px}px;top:${py}px;width:${w}px;height:${ht}px;border-radius:${rad}px` }, cv);
+    body.append(p);
+  });
+  body.append(h('em', { class: 'hat', html: HAT }));
+  g.style.transform = `translate(${x}px,${y}px)`; crewBox.append(g); g.offsetWidth; return g;
+}
+const move = (g, x, y, ms, ease = 'ease-in-out') => { g.style.transition = `transform ${ms}ms ${ease}`; g.style.transform = `translate(${x}px,${y}px)`; };
+const pose = (list, c) => list.forEach(g => { g.className = 'guy ' + c; });
+const lean = (list, deg) => list.forEach(g => g.style.setProperty('--lean', deg + 'deg'));
+const floor = () => innerHeight - 100 - (innerWidth <= 720 ? 68 : 0);
+// squash, stretch, jump, land
+const hop = (g, up, ms = 450, delay = 0) => g.firstChild.animate([{ transform: 'none' }, { transform: 'scale(1.04,.96)', offset: .15 }, { transform: `translateY(${-up}px) scale(.98,1.03)`, offset: .5 }, { transform: 'scale(.99,1.02)', offset: .82 }, { transform: 'scale(1.05,.95)', offset: .9 }, { transform: 'none' }], { duration: ms, delay, easing: 'ease-in-out' });
+function bit(content, x, y, css = '') {
+  const s = h('span', { class: 'boom', style: css }, content);
+  s.style.transform = `translate(${x}px,${y}px)`; crewBox.append(s); return s;
+}
+function fx(content, x, y, dx, dy, ms = 700, css = '') {
+  bit(content, x, y, css).animate([{ transform: `translate(${x}px,${y}px) scale(.4)` }, { transform: `translate(${x + dx * .7}px,${y + dy}px) scale(1.2)`, opacity: 1, offset: .6 }, { transform: `translate(${x + dx}px,${y + dy + 40}px) scale(.5) rotate(${dx * 3}deg)`, opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' }).onfinish = e => e.target.effect.target.remove();
+}
+const puff = (x, y) => [-36, -14, 14, 36].forEach(dx => fx('', x - 7, y - 7, dx, -14, 450, 'width:14px;height:14px;border-radius:50%;background:#fffd'));
+const boom = (x, y, set = ['⭐', '💖', '✨'], n = 14) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283; fx(set[i % set.length], x, y, Math.cos(a) * 120, Math.sin(a) * 100 - 20, 750); } };
+const confetti = (x, y) => { for (let i = 0; i < 30; i++) fx('', x, y, (Math.random() - .5) * 320, -60 - Math.random() * 160, 1100, `width:8px;height:12px;background:hsl(${i * 47} 90% 65%)`); };
+function word(t, x, y) {
+  const w = h('span', { class: 'word stk' }, t); crewBox.append(w);
+  const at = (k, r) => `translate(${Math.max(8, Math.min(innerWidth - 140, x - 60))}px,${Math.max(8, y)}px) rotate(${r}deg) scale(${k})`;
+  w.animate([{ transform: at(.2, -25) }, { transform: at(1.4, 6) }, { transform: at(.95, -10) }, { transform: at(1.05, -8) }], { duration: 400, fill: 'forwards' });
+  setTimeout(() => w.remove(), 750);
+}
+const HAMMER = `<svg viewBox="0 0 90 130" width="90" height="130"><rect x="39" y="45" width="12" height="85" rx="6" fill="#ffc94d"/><rect x="12" y="8" width="66" height="54" rx="24" fill="#ff6fa8"/><ellipse cx="15" cy="35" rx="11" ry="29" fill="#ffe36e"/><ellipse cx="75" cy="35" rx="11" ry="29" fill="#ffe36e"/><ellipse cx="34" cy="20" rx="12" ry="5" fill="#fff" opacity=".8"/><path d="M34 34q4-7 8 0m8 0q4-7 8 0M40 44q5 7 12 0" fill="none" stroke="#7a1e46" stroke-width="3" stroke-linecap="round"/></svg>`;
+const ROCKET = `<svg viewBox="0 0 90 150" width="90" height="150"><path class="fire" d="M30 108Q45 165 60 108z" fill="#ffb020"/><path d="M24 70L4 114l28-12zM66 70l20 44-28-12z" fill="#ff5c93"/><path d="M45 4C80 28 74 84 64 108H26C16 84 10 28 45 4z" fill="#f4f7ff"/><path d="M45 4C57 12 65 23 68 34H22C25 23 33 12 45 4z" fill="#ff5c93"/><circle cx="45" cy="62" r="17" fill="#7fe3ff" stroke="#ffc94d" stroke-width="6"/></svg>`;
+async function smash() {
+  const btn = lastBtn && lastBtn.isConnected && lastBtn.offsetParent ? lastBtn : $('#go');
+  const r = btn.getBoundingClientRect(), seen = r.width && r.bottom > 0 && r.top < innerHeight;
+  const cx = seen ? r.left + r.width / 2 : innerWidth / 2, top = seen ? r.top : innerHeight / 2;
+  const d = cx < innerWidth / 2 ? 1 : -1, px = cx + d * 90, y = Math.max(0, top - 70);
+  const at = i => Math.min(innerWidth - 80, Math.max(0, px - 40 + d * i * 48));
+  const g = [0, 1, 2].map(i => guy(i, d > 0 ? innerWidth + 20 : -100, y));
+  pose(g, 'run'); lean(g, -d * 11);
+  g.forEach((c, i) => setTimeout(() => move(c, at(i), y, 500, 'cubic-bezier(.3,.7,.4,1)'), i * 90));
+  await wait(700); puff(at(1) + 40, y + 94); pose(g, 'up'); g.forEach(c => hop(c, 14, 600));
+  const ham = h('div', { class: 'stk', html: HAMMER, style: `position:absolute;left:${px - 45}px;top:${top - 130}px;transform-origin:50% 100%` }); crewBox.append(ham);
+  ham.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.15)', offset: .25 }, { transform: `rotate(${d * 48}deg)`, offset: .65 }, { transform: `rotate(${d * 60}deg)`, offset: .8, easing: 'ease-in' }, { transform: `rotate(${-d * 92}deg) scale(1.08)` }], { duration: 620, fill: 'forwards' });
+  await wait(620);
+  btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35,.35)' }, { transform: 'scale(.85,1.25)' }, { transform: 'scale(1.08,.94)' }, { transform: 'scale(1)' }], 420);
+  $('main')?.animate([0, -9, 8, -5, 3, 0].map(v => ({ transform: `translateY(${v}px)` })), 300);
+  bit('', cx - 30, top - 20, 'width:60px;height:60px;border:6px solid #fff;border-radius:50%').animate([{ opacity: 1 }, { opacity: 0, scale: 3 }], { duration: 400, fill: 'forwards' }).onfinish = e => e.target.effect.target.remove();
+  word('BONK!', cx, top - 100); boom(cx - 10, top); g.forEach((c, i) => hop(c, 55, 420, i * 50));
+  await wait(450); ham.remove(); puff(cx, top - 10);
+  const ry = Math.max(0, top - 115), rx = cx - 45, at2 = (yy, sx = 1, sy = 1, dx = 0) => ({ transform: `translate(${rx + dx}px,${yy}px) scale(${sx},${sy})` });
+  const ship = h('div', { class: 'boom stk', html: ROCKET }); crewBox.append(ship);
+  ship.style.transform = at2(ry).transform; ship.animate([at2(ry, 0, 0), at2(ry, 1.2, 1.2), at2(ry)], 220);
+  g.forEach((c, i) => setTimeout(() => {
+    hop(c, 70, 300); c.style.transition = 'transform .3s ease-in'; c.style.transform = `translate(${cx - 40}px,${ry + 20}px) scale(.15)`;
+    setTimeout(() => { c.remove(); ship.animate([at2(ry), at2(ry, 1.18, .84), at2(ry)], 140); boom(cx - 10, ry + 55, ['✨'], 6); }, 300);
+  }, i * 100));
+  await wait(560); squadFx('blast');
+  ship.animate([at2(ry), at2(ry + 8, 1.15, .85, -4), { ...at2(ry + 6, 1.1, .9, 4), offset: .3 }, at2(-200, .85, 1.2)], { duration: 600, easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'forwards' }).onfinish = () => ship.remove();
+  for (let k = 0; k < 6; k++) setTimeout(() => puff(cx, ry + 125), k * 60);
+  await wait(520);
+}
+function offerOpen(src) {
+  $('#again')?.remove();
+  const b = h('button', { class: 'btn pri', id: 'again', onclick: () => { b.remove(); run(src, true); } }, 'Tap to open ' + src.name);
+  document.body.append(b);
+}
+addEventListener('click', e => { const b = e.target.closest?.('button'); if (b && b.id !== 'again') lastBtn = b; }, true);
+
+// drag a file: follow the leader, then catch it
+let dropAt = [0, 0];
+addEventListener('dragover', e => {
+  if (!fxOn() || ![...(e.dataTransfer?.types || [])].includes('Files')) return;
+  if (!dragCrew) { dragCrew = [0, 1, 2].map(i => guy(i, i * innerWidth / 2 - 40, innerHeight)); pose(dragCrew, 'up'); }
+  dropAt = [e.clientX, Math.min(e.clientY + 20, floor())];
+  dragCrew.forEach((c, i) => move(c, dropAt[0] - 40 + (i - 1) * 85, dropAt[1], 150 + i * 110, 'ease-out'));
+});
+function dropCrew(caught) {
+  const g = dragCrew; if (!g) return; dragCrew = null;
+  if (caught) { g.forEach((c, i) => hop(c, 75, 600, i * 90)); fx('📄', dropAt[0], dropAt[1], 0, -130, 800, 'font-size:40px'); word('GOT IT!', dropAt[0], dropAt[1] - 90); boom(dropAt[0], dropAt[1], ['💖']); }
+  setTimeout(() => { pose(g, 'run'); g.forEach((c, i) => move(c, i < 2 ? -90 : innerWidth + 90, floor(), 700)); setTimeout(() => g.forEach(c => c.remove()), 750); }, caught ? 850 : 0);
+}
+addEventListener('drop', () => dropCrew(true));
+addEventListener('dragleave', () => { if ($('#dropall').hidden) dropCrew(false); });
+
+// idle antics: parade, wave, ball, dance, nap
+let lastAntic = -1;
+async function antic() {
+  idle(); if (!fxOn() || crewBox.querySelector('.guy')) return;
+  const n = ++lastAntic; if (n % 2 === 0) return more[n / 2 % 4](); const k = (n - 1) / 2 % 5, y = floor(), mid = innerWidth / 2 - 40, X = i => mid + (i - 1) * 95;
+  const g = [0, 1, 2].map(i => k === 0 ? guy(i, -90 - i * 100, y) : guy(i, X(i), innerHeight + 20));
+  if (k === 0) { pose(g, 'run'); lean(g, 10); g.forEach(c => move(c, innerWidth + 20, y, 4200, 'linear')); await wait(5200); }
+  else {
+    g.forEach((c, i) => move(c, X(i), y, 450 + i * 150, 'cubic-bezier(.3,1.5,.5,1)')); await wait(900);
+    if (k === 1) { pose(g, 'wave'); g.forEach((c, i) => hop(c, 30, 500, i * 180)); await wait(1800); }
+    if (k === 2) {
+      const at = (i, up) => ({ transform: `translate(${X(i) + 26}px,${y - up}px) rotate(${i * 360}deg)` });
+      const ball = bit('⚽', X(0) + 26, y - 10, 'font-size:28px');
+      ball.animate([at(0, 10), at(1, 130), at(2, 10), at(1, 130), at(0, 10)], { duration: 2000, easing: 'ease-in-out' });
+      hop(g[0], 30); hop(g[2], 30, 450, 850); hop(g[0], 30, 450, 1800); await wait(2100); ball.remove();
+    }
+    if (k === 3) { pose(g, 'dance'); for (let n = 0; n < 6; n++) { fx(n % 2 ? '🎵' : '🎶', X(n % 3) + 30, y, (n % 3 - 1) * 40, -90, 900); await wait(350); } }
+    if (k === 4) { pose(g, 'sleep'); for (let n = 0; n < 5; n++) { fx('💤', X(n % 3) + 55, y, 30, -70, 1100); await wait(550); } pose(g, 'up'); g.forEach(c => hop(c, 45)); word('!!', mid + 80, y - 50); await wait(700); }
+    g.forEach((c, i) => move(c, X(i), innerHeight + 20, 450, 'cubic-bezier(.6,-.4,.8,.6)')); await wait(550);
+  }
+  g.forEach(c => c.remove());
+}
+const idle = () => { clearTimeout(idleT); idleT = setTimeout(antic, 7000); };
+['pointerdown', 'keydown', 'scroll'].forEach(t => addEventListener(t, idle, true)); idle();
+
+// unlock: drop in one by one, then party
+addEventListener('unlocked', async () => {
+  idle(); if (!fxOn()) return;
+  const mx = innerWidth / 2 - 40, my = innerHeight / 2 - 48, spread = Math.min(110, innerWidth / 3.5), X = i => mx + (i - 1) * spread;
+  const g = [0, 1, 2].map(i => guy(i, X(i), -140)); pose(g, 'up');
+  g.forEach((c, i) => setTimeout(() => { move(c, X(i), my, 380, 'cubic-bezier(.5,0,1,1)'); setTimeout(() => { hop(c, 28, 340); puff(X(i) + 40, my + 94); }, 380); }, i * 180));
+  await wait(1150); g.forEach(c => hop(c, 90, 650)); confetti(mx + 40, my + 30); word('YAY!', mx + 40, my - 100);
+  await wait(750); pose(g, 'wave'); await wait(1000);
+  pose(g, 'run'); g.forEach((c, i) => { lean([c], i < 2 ? -10 : 10); move(c, i < 2 ? -90 : innerWidth + 90, my, 750, 'ease-in'); });
+  await wait(800); g.forEach(c => c.remove());
+});
+
+// ── more sticker antics ─────────────────────────────────
+const crew = place => [0, 1, 2].map(i => guy(i, ...place(i)));
+const bye = g => g.forEach(c => c.remove());
+const spring = 'cubic-bezier(.3,1.5,.5,1)';
+const more = [
+  async () => {   // balloon ride
+    const x = i => innerWidth * (i + .5) / 3 - 40, g = crew(i => [x(i), innerHeight + 60]); pose(g, 'up');
+    g.forEach((c, i) => { c.append(h('em', { class: 'hold' }, '🎈')); move(c, x(i) + (i - 1) * 30, -180, 4500 + i * 500, 'ease-in'); });
+    await wait(5600); bye(g);
+  },
+  async () => {   // wobbly tower
+    const x = innerWidth / 2 - 40, y = floor(), g = crew(i => [i % 2 ? innerWidth + 20 : -100, y]);
+    for (let i = 0; i < 3; i++) { move(g[i], x, y - i * 58, 500, spring); hop(g[i], 70, 500); await wait(520); }
+    g.forEach((c, i) => c.firstChild.animate([0, 5, -8, 11, -15, 22].map(a => ({ rotate: a * i + 'deg' })), 1600)); await wait(1550);
+    g.forEach((c, i) => { pose([c], 'flip'); move(c, x + (i - 1) * 110, y, 400, 'ease-in'); }); await wait(420);
+    puff(x + 40, y + 90); word('oof!', x + 40, y - 60); await wait(900); bye(g);
+  },
+  async () => {   // skateboards
+    const y = floor() - 12, g = crew(i => [-100 - i * 140, y]);
+    g.forEach((c, i) => { c.append(h('em', { class: 'board' }, '🛹')); move(c, innerWidth + 40, y, 2800, 'linear'); hop(c, 110, 700, 1000 + i * 220); });
+    await wait(3000); bye(g);
+  },
+  async () => {   // peek in from the sides
+    const y = floor(), side = [[-90, -24, 65, y - 190], [innerWidth + 10, innerWidth - 56, -65, y - 90], [-90, -24, 65, y]];
+    const g = crew(i => [side[i][0], side[i][3]]);
+    g.forEach((c, i) => { c.firstChild.style.rotate = side[i][2] + 'deg'; setTimeout(() => { move(c, side[i][1], side[i][3], 400, spring); pose([c], 'wave'); }, i * 350); });
+    await wait(2600); g.forEach((c, i) => move(c, side[i][0], side[i][3], 350)); await wait(400); bye(g);
+  }
+];
+// tap a roaming sticker
+addEventListener('click', e => crewBox.querySelectorAll('.guy').forEach(g => {
+  const r = g.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  hop(g, 80, 500); boom(e.clientX, e.clientY, ['💖'], 8); word('boop!', e.clientX, e.clientY - 70);
+}));
+// one pops up when you switch pages
+addEventListener('click', e => {
+  if (!e.target.closest?.('[data-go]') || !fxOn() || crewBox.querySelector('.guy')) return;
+  const x = innerWidth - 100, g = guy(Math.floor(Math.random() * 3), x, innerHeight); pose([g], 'wave'); move(g, x, floor(), 350, spring);
+  setTimeout(() => move(g, x, innerHeight + 20, 350), 1300); setTimeout(() => g.remove(), 1700);
+}, true);
+
+// ── homepage: title, resident stickers, sparkles ─────────
+const title = $('#v-launch h1');
+title.setAttribute('aria-label', title.textContent);
+title.replaceChildren(...[...title.textContent].map((ch, i) => h('em', { 'aria-hidden': 'true', style: `animation-delay:${i * .07}s` }, ch)));
+const pals = crew(() => [0, 0]);
+const palPose = (g, c, ms = 1400) => { pose([g], c); clearTimeout(g.back); g.back = setTimeout(() => pose([g], ''), ms); };
+pals.forEach(g => {
+  g.style.transform = '';
+  g.onpointerenter = () => hop(g, 22);
+  g.onclick = e => { e.stopPropagation(); if (g.moved) return; palPose(g, 'flip', 700); hop(g, 45); const r = g.getBoundingClientRect(); boom(r.left + 40, r.top + 40, ['💖', '✨'], 8); };
+});
+$('.trio').replaceChildren(...pals);
+// grab a sticker and fling it: it springs back home
+pals.forEach(g => {
+  let at = null;
+  g.onpointerdown = e => { at = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; g.moved = false; g.setPointerCapture(e.pointerId); };
+  g.onpointermove = e => {
+    if (!at) return; at.dx = e.clientX - at.x; at.dy = e.clientY - at.y;
+    if (!g.moved && Math.hypot(at.dx, at.dy) < 8) return;
+    g.moved = true; pose([g], 'up'); g.style.zIndex = 5; g.style.translate = `${at.dx}px ${at.dy}px`;
+  };
+  g.onpointerup = g.onpointercancel = () => {
+    if (!at) return;
+    if (g.moved) {
+      g.animate([{ translate: g.style.translate }, { translate: `${-at.dx * .2}px ${-at.dy * .2}px`, rotate: '360deg' }, { translate: '0px 0px', rotate: '360deg' }], { duration: 700, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+      word('wheee!', at.x + at.dx, at.y + at.dy - 70); palPose(g, 'up', 700);
+    }
+    g.style.translate = ''; g.style.zIndex = ''; at = null;
+  };
+});
+// December: snow and hats
+function snow() {
+  if (!$('#lock')) return;
+  document.documentElement.classList.toggle('still', !S.fx);
+  const on = !!S.fest && new Date().getMonth() === 11;
+  document.documentElement.classList.toggle('xmas', on);
+  if (!on || !fxOn()) return;
+  const x = Math.random() * innerWidth; drift('❄', x, -20, x + Math.random() * 120 - 60, innerHeight, 6500, 10 + Math.random() * 12);
+}
+snow(); setInterval(snow, 350);
+setInterval(() => {
+  if (!S.fx || document.hidden || !$('.trio')?.offsetParent) return;
+  const g = pals[Math.floor(Math.random() * 3)], m = ['wave', 'dance', 'flip', 'up', 'hop'][Math.floor(Math.random() * 5)];
+  m === 'hop' ? hop(g, 30) : palPose(g, m, m === 'flip' ? 700 : 1400);
+}, 1500);
+$('#drop').addEventListener('dragenter', () => pals.forEach(g => palPose(g, 'up', 2500)));
+new MutationObserver(() => { if (!$('#go').disabled) pals.forEach((g, i) => { palPose(g, 'up', 900); hop(g, 40, 500, i * 90); }); }).observe($('#go'), { attributes: true, attributeFilter: ['disabled'] });
+// drifting sparkles, shooting stars, and a trail behind the mouse
+function drift(t, x, y, x2, y2, ms, size) {
+  bit(t, x, y, `font-size:${size}px`).animate([{ transform: `translate(${x}px,${y}px)`, opacity: 0 }, { opacity: .9, offset: .3 }, { transform: `translate(${x2}px,${y2}px) rotate(200deg)`, opacity: 0 }], { duration: ms, fill: 'forwards' }).onfinish = e => e.target.effect.target.remove();
+}
+setInterval(() => { if (!fxOn()) return; const x = Math.random() * innerWidth; drift(['✨', '⭐', '🫧'][Math.floor(Math.random() * 3)], x, innerHeight, x + Math.random() * 80 - 40, innerHeight - 280, 2600, 16); }, 900);
+setInterval(() => { if (!fxOn()) return; const y = Math.random() * innerHeight * .3; drift('💫', innerWidth, y, -60, y + 180, 1600, 28); }, 5000);
+let trailed = 0;
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.timeStamp - trailed < 70 || !fxOn()) return; trailed = e.timeStamp; fx('✨', e.clientX, e.clientY, Math.random() * 30 - 15, 8, 550, 'font-size:12px'); });
+
+// ── cursors made from the three faces ────────────────────
+let curNow = 0;
+const curStyle = document.head.appendChild(h('style', {}));
+const curCache = {};
+let curF = 0;
+// 8 frames: the face bobs and tilts with a sparkle, the arrow tip never moves
+function curImg(i, mode, f = 0) {
+  const key = i + mode + f; if (curCache[key]) return curCache[key];
+  const c = h('canvas', { width: 32, height: 32 }), k = c.getContext('2d'), a = f / 8 * 6.2832, size = mode === 'down' ? 16 : 18;
+  k.imageSmoothingEnabled = false;
+  k.save(); k.translate(19, 20 - Math.abs(Math.sin(a)) * 2); k.rotate(Math.sin(a) * .22);
+  k.fillStyle = '#fff'; k.beginPath(); k.roundRect(-11, -11, 22, 22, 6); k.fill();
+  k.beginPath(); k.roundRect(-size / 2, -size / 2, size, size, 4); k.clip();
+  for (const u of [8, 40]) k.drawImage(imgs[i], u, 8, 8, 8, -size / 2, -size / 2, size, size);
+  k.restore();
+  k.fillStyle = ['#c8ff3a', '#ffb02e', '#7dfff0'][i];
+  const [x, y] = [[27, 4], [29, 8], [3, 27], [6, 30]][f >> 1];
+  k.fillRect(x - 1, y - 3, 2, 6); k.fillRect(x - 3, y - 1, 6, 2);
+  k.beginPath(); k.moveTo(1, 1); k.lineTo(1, 18); k.lineTo(6, 13); k.lineTo(13, 13); k.closePath();
+  k.fillStyle = mode === 'hand' ? '#ff5cab' : mode === 'down' ? '#ffd36e' : '#fff'; k.strokeStyle = '#1b1147'; k.lineWidth = 2; k.stroke(); k.fill();
+  return curCache[key] = c.toDataURL();
+}
+function paintCursor() {
+  if (!S.cur || S.cur === 'off') { curStyle.textContent = ''; return; }
+  if (S.cur !== 'auto') curNow = +S.cur;
+  const u = mode => `url(${curImg(curNow, mode, curF)}) 1 1`, tap = ':is(button,a,select,label,summary,[role=button],input[type=checkbox],input[type=range],.trio .guy)';
+  curStyle.textContent = `*{cursor:${u('')},auto!important}
+${tap},${tap} *{cursor:${u('hand')},pointer!important}
+:is(textarea,input:not([type=checkbox]):not([type=range]):not([type=file])){cursor:text!important}
+:root ${tap}:active,:root ${tap}:active *{cursor:${u('down')},pointer!important}
+#lock,#lock *{cursor:default!important}`;
+}
+Promise.all(imgs.map(i => i.decode())).then(paintCursor).catch(() => {});
+setInterval(() => {
+  if (!S.fx || !S.cur || S.cur === 'off' || document.hidden || !$('#lock')?.hidden || !matchMedia('(pointer: fine)').matches) return;
+  curF = (curF + 1) % 8; paintCursor();
+}, 130);
+addEventListener('change', e => { if (e.target.dataset?.s === 'cur') paintCursor(); });
+addEventListener('click', e => {
+  if (S.cur === 'auto' && e.target.closest?.('[data-go]')) { curNow = (curNow + 1) % 3; paintCursor(); }
+  // phones have no cursor, so a face pops where you tap
+  if (!e.detail || S.cur === 'off' || !matchMedia('(pointer: coarse)').matches || !fxOn()) return;
+  const i = S.cur === 'auto' ? (curNow = (curNow + 1) % 3) : +S.cur;
+  fx(h('img', { src: curImg(i, ''), width: 36, height: 36, alt: '', style: 'image-rendering:pixelated' }), e.clientX - 18, e.clientY - 18, 0, -50, 650);
+}, true);
+
+// the homepage friends share tips
+const TIPS = ['drop a file!', 'fling me!', 'tap the ground for snacks', 'tap to skip the launch', 'back up in Settings'];
+let tip = 0;
+setInterval(() => {
+  if (!S.fx || document.hidden || !$('.trio')?.offsetParent) return;
+  const bubbleEl = h('em', { class: 'say' }, TIPS[tip % TIPS.length]);
+  pals[tip++ % 3].append(bubbleEl); setTimeout(() => bubbleEl.remove(), 2800);
+}, 6500);
+
+// ── export / import everything ───────────────────────────
+const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const openDB = (name, ver, up) => { const r = indexedDB.open(name, ver); r.onupgradeneeded = () => up && up(r.result); return rq(r); };
+const dbList = async () => indexedDB.databases ? indexedDB.databases() : [{ name: 'tearminal' }];
+function enc(v, bins) {
+  const e = x => enc(x, bins), bin = (t, data, m) => ({ $: 'b', t, m, i: bins.push(data) - 1 });
+  if (v === null || typeof v === 'string' || typeof v === 'boolean' || Number.isFinite(v)) return v;
+  if (v === undefined) return { $: 'u' };
+  if (typeof v === 'number') return { $: 'n', v: String(v) };
+  if (v instanceof Date) return { $: 'd', v: v.getTime() };
+  if (v instanceof Blob) return bin('Blob', v, v.type);
+  if (v instanceof ArrayBuffer) return bin('ArrayBuffer', v.slice(0));
+  if (ArrayBuffer.isView(v)) return bin(v.constructor.name, v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength));
+  if (Array.isArray(v)) return v.map(e);
+  if (v instanceof Map) return { $: 'm', v: [...v].map(e) };
+  if (v instanceof Set) return { $: 's', v: [...v].map(e) };
+  return { $: 'o', v: Object.entries(v).map(([k, x]) => [k, e(x)]) };
+}
+function dec(v, bins) {
+  const d = x => dec(x, bins);
+  if (v === null || typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(d);
+  if (v.$ === 'u') return undefined;
+  if (v.$ === 'n') return Number(v.v);
+  if (v.$ === 'd') return new Date(v.v);
+  if (v.$ === 'm') return new Map(v.v.map(d));
+  if (v.$ === 's') return new Set(v.v.map(d));
+  if (v.$ === 'o') return Object.fromEntries(v.v.map(([k, x]) => [k, d(x)]));
+  const a = bins[v.i].slice(0);
+  return v.t === 'Blob' ? new Blob([a], { type: v.m }) : v.t === 'ArrayBuffer' ? a : new window[v.t](a);
+}
+async function exportAll() {
+  const msg = t => { $('#x-msg').textContent = t; }, skipped = [];
+  $('#x-done').replaceChildren(); msg('Packing everything…');
+  try {
+    if (typeof JSZip === 'undefined') throw new Error('the zip tool did not load. Check your connection and reload.');
+    const bins = [], data = { tm: 'full', ls: Object.entries(localStorage), dbs: [] };
+    const late = () => wait(5000).then(() => { throw new Error('busy'); });
+    for (const { name } of await Promise.race([dbList(), late()])) {
+      try {
+        const d = await Promise.race([openDB(name), late()]), stores = [];
+        for (const sn of d.objectStoreNames) {
+          const s = d.transaction(sn).objectStore(sn);
+          const info = { name: sn, keyPath: s.keyPath, auto: s.autoIncrement, idx: [...s.indexNames].map(n => { const x = s.index(n); return [n, x.keyPath, { unique: x.unique, multiEntry: x.multiEntry }]; }) };
+          const [keys, vals] = await Promise.all([rq(s.getAllKeys()), rq(s.getAll())]);
+          stores.push({ ...info, rows: keys.map((k, i) => [enc(k, bins), enc(vals[i], bins)]) });
+        }
+        data.dbs.push({ name, version: d.version, stores }); d.close();
+      } catch (e) { console.error(e); skipped.push(name); }
+    }
+    const z = new JSZip();
+    z.file('data.json', JSON.stringify(data)); bins.forEach((b, i) => z.file('bin/' + i, b));
+    const blob = await z.generateAsync({ type: 'blob' }, m => msg(`Packing ${Math.round(m.percent)}%`));
+    const name = 'tearminal-everything.zip';
+    const link = h('a', { class: 'btn pri', href: URL.createObjectURL(blob), download: name }, 'Save backup file');
+    $('#x-done').append(link);
+    const file = new File([blob], name, { type: 'application/zip' });
+    if (navigator.canShare?.({ files: [file] })) $('#x-done').append(h('button', { class: 'btn', onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, 'Share or save to Files'));
+    msg(`Backup ready (${fmt(blob.size)}). If it did not download by itself, press Save backup file.` + (skipped.length ? ' Could not read: ' + skipped.join(', ') + '.' : '') + (top !== self ? ' This page is inside a frame or viewer, which can block downloads. Open index.html in a normal browser tab.' : ''));
+    link.click();
+  } catch (e) { console.error(e); msg('Export failed: ' + e.message); }
+}
+async function importAll(f) {
+  if (!confirm('Import this backup? Matching settings and saves on this device will be replaced.')) return;
+  try {
+    const z = await JSZip.loadAsync(f), data = JSON.parse(await z.file('data.json').async('string')), bins = [];
+    if (data.tm !== 'full') throw new Error('not a full Tearminal export');
+    for (let i = 0; z.file('bin/' + i); i++) bins.push(await z.file('bin/' + i).async('arraybuffer'));
+    for (const d of data.dbs) {
+      let c = (await dbList()).some(x => x.name === d.name) ? await openDB(d.name) : null;
+      if (!c || d.stores.some(s => !c.objectStoreNames.contains(s.name))) {
+        const ver = c ? Math.max(c.version + 1, d.version) : d.version; c?.close();
+        c = await openDB(d.name, ver, n => d.stores.forEach(s => {
+          if (n.objectStoreNames.contains(s.name)) return;
+          const o = n.createObjectStore(s.name, { keyPath: s.keyPath, autoIncrement: s.auto }); s.idx.forEach(x => o.createIndex(...x));
+        }));
+      }
+      for (const s of d.stores) {
+        const t = c.transaction(s.name, 'readwrite'), o = t.objectStore(s.name);
+        const done = new Promise((res, rej) => { t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); });
+        if (d.name !== 'tearminal') o.clear();   // library merges, game saves are replaced
+        s.rows.forEach(([k, v]) => o.keyPath === null ? o.put(dec(v, bins), dec(k, bins)) : o.put(dec(v, bins)));
+        await done;
+      }
+      c.close();
+    }
+    data.ls.forEach(([k, v]) => localStorage.setItem(k, v));
+    location.reload();
+  } catch (e) { console.error(e); toast('Import failed: ' + e.message); }
+}
+$('#x-out').onclick = exportAll;
+$('#x-in').onchange = e => { if (e.target.files[0]) importAll(e.target.files[0]); e.target.value = ''; };
+
 </script>
 </body>
 </html>
