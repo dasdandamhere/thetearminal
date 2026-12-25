@@ -228,6 +228,7 @@ body{grid-template-columns:1fr;padding-bottom:68px}
 .still .guy,.still .guy *,.still .view>*,.still h1 em,.still .drop,.still #go{animation:none!important}
 .dim{position:fixed;inset:0;z-index:91;background:#0f0a2ae6;touch-action:none;user-select:none}
 .hud{position:absolute;left:50%;top:calc(12px + env(safe-area-inset-top,0px));translate:-50% 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:max-content;max-width:94vw;color:#fff;font:600 17px 'Fredoka',system-ui,sans-serif}
+.done-note{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:96;width:max-content;max-width:92vw;white-space:normal}
 </style>
 </head>
 <body>
@@ -379,7 +380,7 @@ f.addEventListener('input',e=>{e.stopPropagation();if(f.value.toLowerCase().ends
     <div class="sw"><span>Close preview</span><kbd>Esc</kbd></div>
   </div>
   <h2>Data</h2>
-  <div class="box"><p id="store" class="d"></p><p class="d">Move everything to another device: settings, library, editor code and game saves.</p><p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn pri" id="x-out">Export everything</button><label class="btn">Import<input type="file" id="x-in" accept=".zip" hidden></label><button class="btn" id="reset">Reset settings</button></p><p id="x-msg" role="status"></p><p id="x-done" style="display:flex;flex-wrap:wrap;gap:8px"></p></div>
+  <div class="box"><p id="store" class="d"></p><p class="d">Move everything to another device: settings, library, editor code and game saves.</p><p style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn pri" id="x-out">Export everything</button><label class="btn">Import<input type="file" id="x-in" hidden></label><button class="btn" id="reset">Reset settings</button></p><p id="x-msg" role="status"></p><p id="x-done" style="display:flex;flex-wrap:wrap;gap:8px"></p></div>
 </section>
 </main>
 
@@ -1219,7 +1220,7 @@ const bubble = t => sprite(256, 128, g => {
 });
 function float(sp, p, w, h = w, life = 1.8) {
   sp.scale.set(w, h, 1); scene.add(sp); let t = 0; const up = p.clone().normalize();
-  fx.push(dt => { t += dt; sp.position.copy(p).addScaledVector(up, 2.5 + t * 2); sp.material.opacity = Math.max(0, 1 - t / life); if (t < life) return true; scene.remove(sp); return false; });
+  fx.push(dt => { t += dt; sp.position.copy(p).addScaledVector(up, 2.5 + t * 2); sp.material.opacity = Math.max(0, 1 - t / life); if (t < life) return true; scene.remove(sp); sp.material.map.dispose(); sp.material.dispose(); return false; });
 }
 
 const jump = c => { if (c.y < .05) c.vy = 11; };
@@ -1250,9 +1251,10 @@ function spawnShot() {
 // ── simulation ───────────────────────────────────────────
 let time = 0, meetCool = 0;
 // ── playthings: snacks, a ball, dust ─────────────────────
-const treats = [], roll = { axis: V(1, 0, 0), v: 0 }, ballPivot = new THREE.Group();
+const treatG = new THREE.OctahedronGeometry(1), treats = [], roll = { axis: V(1, 0, 0), v: 0 }, ballPivot = new THREE.Group();
 const ball = mk(new THREE.IcosahedronGeometry(1.3, 0), std(0xff8ac4, { emissive: 0x55103a, flatShading: true }), R + 1.3);
 ballPivot.add(ball); ballPivot.rotation.set(.3, 0, -.25); scene.add(ballPivot);
+const treatM = std(0xffd36e, { emissive: 0x8a6a10, flatShading: true });
 const dustG = new THREE.SphereGeometry(.35, 6, 5), dustM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .6 });
 const dust = p => {
   const m = new THREE.Mesh(dustG, dustM), up = p.clone().normalize(); let t = 0; m.position.copy(p); scene.add(m);
@@ -1377,7 +1379,7 @@ function frame(now) {
     if (!hit) {
       const p = rc.ray.intersectSphere(new THREE.Sphere(V(), R), V()); if (!p) return;
       if (treats.length >= 5) scene.remove(treats.shift());
-      const m = new THREE.Mesh(new THREE.OctahedronGeometry(1), std(0xffd36e, { emissive: 0x8a6a10, flatShading: true }));
+      const m = new THREE.Mesh(treatG, treatM);
       m.position.copy(p).multiplyScalar((R + 1) / R); scene.add(m); treats.push(m); return;
     }
     let o = hit.object; while (o && !o.userData.kind) o = o.parent; if (!o) return;
@@ -1745,7 +1747,8 @@ $('#status').after(h('button', { class: 'btn', id: 'play', onclick: catchGame },
 
 // ── export / import everything ───────────────────────────
 const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-const openDB = (name, ver, up) => { const r = indexedDB.open(name, ver); r.onupgradeneeded = () => up && up(r.result); return rq(r); };
+const openDB = (name, ver, up) => { const r = indexedDB.open(name, ver); r.onupgradeneeded = () => up && up(r.result); return new Promise((res, rej) => { rq(r).then(res, rej); r.onblocked = () => rej(new Error('close your game tabs, reload, and try again.')); }); };
+const lossy = new Set();
 const dbList = async () => indexedDB.databases ? indexedDB.databases() : [{ name: 'tearminal' }];
 function enc(v, bins) {
   const e = x => enc(x, bins), bin = (t, data, m) => ({ $: 'b', t, m, i: bins.push(data) - 1 });
@@ -1761,6 +1764,8 @@ function enc(v, bins) {
   if (Array.isArray(v)) return v.map(e);
   if (v instanceof Map) return { $: 'm', v: [...v].map(e) };
   if (v instanceof Set) return { $: 's', v: [...v].map(e) };
+  if (v instanceof RegExp) return { $: 'r', s: v.source, f: v.flags };
+  if (![Object.prototype, null].includes(Object.getPrototypeOf(v))) lossy.add(v.constructor?.name);
   return { $: 'o', v: Object.entries(v).map(([k, x]) => [k, e(x)]) };
 }
 function dec(v, bins) {
@@ -1770,6 +1775,7 @@ function dec(v, bins) {
   if (v.$ === 'u') return undefined;
   if (v.$ === 'n') return Number(v.v);
   if (v.$ === 'i') return BigInt(v.v);
+  if (v.$ === 'r') return new RegExp(v.s, v.f);
   if (v.$ === 'd') return new Date(v.v);
   if (v.$ === 'm') return new Map(v.v.map(d));
   if (v.$ === 's') return new Set(v.v.map(d));
@@ -1778,64 +1784,150 @@ function dec(v, bins) {
   if (v.t === 'File') return new File([a], v.n, { type: v.m, lastModified: v.lm });
   return v.t === 'Blob' ? new Blob([a], { type: v.m }) : v.t === 'ArrayBuffer' ? a : new window[v.t](a);
 }
+// The backup is written and read in small batches, so big worlds never sit in memory all at once.
+let xBusy = false;
 async function exportAll() {
-  const msg = t => { $('#x-msg').textContent = t; }, skipped = [];
-  $('#x-done').replaceChildren(); msg('Packing everything…');
+  if (xBusy) return; xBusy = true; $('#x-out').disabled = true;
+  const msg = t => { $('#x-msg').textContent = t; }, skipped = [], parts = ['TMBK2'], inside = [];
+  let packed = 0;
+  const add = (head, bins = []) => {
+    const sizes = bins.map(b => b.size ?? b.byteLength), json = new Blob([JSON.stringify({ ...head, sizes })]);
+    parts.push(new Blob([new Uint32Array([json.size]), json, ...bins]));
+    const n = sizes.reduce((a, b) => a + b, json.size); packed += n; return n;
+  };
+  const late = () => wait(5000).then(() => { throw new Error('busy'); });
+  $('#x-done').replaceChildren(); msg('Packing everything…'); lossy.clear();
+  let changed = false;
   try {
-    if (typeof JSZip === 'undefined') throw new Error('the zip tool did not load. Check your connection and reload.');
-    const bins = [], data = { tm: 'full', ls: Object.entries(localStorage), dbs: [] };
-    const late = () => wait(5000).then(() => { throw new Error('busy'); });
-    const inside = [`Settings and drafts: ${data.ls.length} entries`], size = from => fmt(bins.slice(from).reduce((n, b) => n + (b.size ?? b.byteLength), 0));
+    const ls = Object.entries(localStorage); add({ t: 'ls', v: ls }); inside.push(`Settings and drafts: ${ls.length} entries`);
     for (const { name } of await Promise.race([dbList(), late()])) {
-      const from = bins.length;
+      const mark = parts.length;
       try {
-        const d = await Promise.race([openDB(name), late()]), stores = [];
-        for (const sn of d.objectStoreNames) {
+        const d = await Promise.race([openDB(name), late()]), stores = [...d.objectStoreNames];
+        add({ t: 'db', name, version: d.version, stores: stores.map(sn => {
           const s = d.transaction(sn).objectStore(sn);
-          const info = { name: sn, keyPath: s.keyPath, auto: s.autoIncrement, idx: [...s.indexNames].map(n => { const x = s.index(n); return [n, x.keyPath, { unique: x.unique, multiEntry: x.multiEntry }]; }) };
-          const [keys, vals] = await Promise.all([rq(s.getAllKeys()), rq(s.getAll())]);
-          stores.push({ ...info, rows: keys.map((k, i) => [enc(k, bins), enc(vals[i], bins)]) });
+          return { name: sn, keyPath: s.keyPath, auto: s.autoIncrement, idx: [...s.indexNames].map(n => { const x = s.index(n); return [n, x.keyPath, { unique: x.unique, multiEntry: x.multiEntry }]; }) };
+        }) });
+        let count = 0, bytes = 0;
+        for (const sn of stores) { const before = count; for (let after; ;) {
+          const s = d.transaction(sn).objectStore(sn), range = after === undefined ? null : IDBKeyRange.lowerBound(after, true);
+          const [keys, vals] = await Promise.all([rq(s.getAllKeys(range, 40)), rq(s.getAll(range, 40))]);
+          if (!keys.length) break;
+          after = keys[keys.length - 1];
+          const bins = [], rows = keys.map((k, i) => [enc(k, bins), enc(vals[i], bins)]);
+          bytes += add({ t: 'rows', db: name, store: sn, rows }, bins); count += keys.length;
+          msg(`Packing ${name}: ${count} items, ${fmt(packed)}`);
         }
-        data.dbs.push({ name, version: d.version, stores }); d.close();
-        inside.push(`${name === 'tearminal' ? 'Library' : name}: ${stores.reduce((n, s) => n + s.rows.length, 0)} items, ${size(from)}`);
-      } catch (e) { console.error(e); skipped.push(name); }
+        if (count - before !== await rq(d.transaction(sn).objectStore(sn).count())) changed = true; }
+        d.close(); inside.push(`${name === 'tearminal' ? 'Library' : name}: ${count} items, ${fmt(bytes)}`);
+      } catch (e) { console.error(e); parts.length = mark; skipped.push(name); }
     }
-    data.opfs = []; data.caches = [];
     const root = await navigator.storage?.getDirectory?.().catch(() => null);
     if (root) try {
-      const from = bins.length, walk = async (dir, path) => {
+      let files = 0, bytes = 0;
+      const walk = async (dir, path) => {
         for await (const [n, x] of dir.entries()) {
           if (x.kind === 'directory') await walk(x, [...path, n]);
-          else data.opfs.push({ path: [...path, n], i: bins.push(await x.getFile()) - 1 });
+          else { bytes += add({ t: 'opfs', path: [...path, n] }, [await (await x.getFile()).arrayBuffer()]); msg(`Packing private game files: ${++files}`); }
         }
       };
-      await walk(root, []);
-      if (data.opfs.length) inside.push(`Private game files: ${data.opfs.length}, ${size(from)}`);
+      await walk(root, []); if (files) inside.push(`Private game files: ${files}, ${fmt(bytes)}`);
     } catch (e) { console.error(e); skipped.push('private game files'); }
     for (const name of await window.caches?.keys().catch(() => []) || []) {
       try {
-        const c = await caches.open(name), rows = [], from = bins.length;
+        const c = await caches.open(name); let files = 0, bytes = 0;
         for (const req of await c.keys()) {
           const res = await c.match(req); if (res.status !== 200) continue;
-          rows.push({ url: req.url, headers: [...res.headers], i: bins.push(await res.blob()) - 1 });
+          bytes += add({ t: 'cache', name, url: req.url, headers: [...res.headers] }, [await res.blob()]); files++;
         }
-        data.caches.push({ name, rows }); inside.push(`Cache ${name}: ${rows.length} files, ${size(from)}`);
+        inside.push(`Cache ${name}: ${files} files, ${fmt(bytes)}`);
       } catch (e) { console.error(e); skipped.push(name); }
     }
-    const z = new JSZip();
-    z.file('data.json', JSON.stringify(data)); bins.forEach((b, i) => z.file('bin/' + i, b));
-    const blob = await z.generateAsync({ type: 'blob' }, m => msg(`Packing ${Math.round(m.percent)}%`));
-    const name = 'tearminal-everything.zip';
+    add({ t: 'end' });
+    const blob = new Blob(parts, { type: 'application/octet-stream' }), name = 'tearminal-backup.tmbk';
     const link = h('a', { class: 'btn pri', href: URL.createObjectURL(blob), download: name }, 'Save backup file');
     $('#x-done').append(link);
-    const file = new File([blob], name, { type: 'application/zip' });
+    const file = new File([blob], name, { type: blob.type });
     if (navigator.canShare?.({ files: [file] })) $('#x-done').append(h('button', { class: 'btn', onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, 'Share or save to Files'));
-    msg(`Backup ready (${fmt(blob.size)}). If it did not download by itself, press Save backup file.` + (skipped.length ? ' Could not read: ' + skipped.join(', ') + '.' : '') + (top !== self ? ' This page is inside a frame or viewer, which can block downloads. Open index.html in a normal browser tab.' : ''));
     $('#x-done').append(h('ul', { id: 'x-list', style: 'flex-basis:100%' }, inside.map(t => h('li', {}, t))));
+    msg(`Backup ready (${fmt(blob.size)}). If it did not download by itself, press Save backup file.` + (skipped.length ? ' NOT included, could not read: ' + skipped.join(', ') + '. Close game tabs and export again.' : '') + (changed ? ' Saves changed while exporting: close game tabs and export again.' : '') + (lossy.size ? ` Could not fully copy: ${[...lossy].join(', ')}.` : '') + (top !== self ? ' This page is inside a frame or viewer, which can block downloads.' : ''));
     link.click();
   } catch (e) { console.error(e); msg('Export failed: ' + e.message); }
+  finally { xBusy = false; $('#x-out').disabled = false; }
+}
+async function* records(f) {
+  for (let pos = 5; pos < f.size;) {
+    const len = new Uint32Array(await f.slice(pos, pos + 4).arrayBuffer())[0]; pos += 4;
+    const r = JSON.parse(await f.slice(pos, pos + len).text()); pos += len;
+    const slices = r.sizes.map(n => f.slice(pos, pos += n));
+    if (pos > f.size) throw new Error('cut off');
+    yield [r, slices, pos];
+  }
 }
 async function importAll(f) {
+  if (await f.slice(0, 5).text() !== 'TMBK2') return importZip(f);
+  const msg = t => { $('#x-msg').textContent = t; }, open = {}, dbs = [], want = {};
+  let ls = [], last = '', missed = 0, started = false;
+  msg('Checking the backup…');
+  try {
+    try {
+      for await (const [r] of records(f)) {
+        last = r.t;
+        if (r.t === 'db') { dbs.push(r); r.stores.forEach(s => { want[JSON.stringify([r.name, s.name])] = 0; }); }
+        if (r.t === 'rows') want[JSON.stringify([r.db, r.store])] += r.rows.length;
+      }
+    } catch { last = ''; }
+    if (last !== 'end') throw new Error('this backup file is incomplete. Export it again.');
+    const est = await navigator.storage?.estimate?.().catch(() => null);
+    if (est?.quota && est.quota - est.usage < f.size) throw new Error(`not enough free browser space (needs ${fmt(f.size)}).`);
+    for (const r of dbs) {
+      let c = (await dbList()).some(x => x.name === r.name) ? await openDB(r.name) : null;
+      if (!c || c.version < r.version || r.stores.some(s => !c.objectStoreNames.contains(s.name))) {
+        const ver = c ? Math.max(c.version + (c.version < r.version ? 0 : 1), r.version) : r.version; c?.close();
+        c = await openDB(r.name, ver, n => r.stores.forEach(s => {
+          if (n.objectStoreNames.contains(s.name)) return;
+          const o = n.createObjectStore(s.name, { keyPath: s.keyPath, autoIncrement: s.auto }); s.idx.forEach(x => o.createIndex(...x));
+        }));
+      }
+      open[r.name] = c;
+    }
+    started = true;
+    for (const r of dbs) if (r.name !== 'tearminal') for (const s of r.stores) await rq(open[r.name].transaction(s.name, 'readwrite').objectStore(s.name).clear());
+    for await (const [r, slices, pos] of records(f)) {
+      msg(`Importing… ${fmt(pos)} of ${fmt(f.size)}`);
+      if (r.t === 'ls') ls = r.v;
+      else if (r.t === 'rows') {
+        const bins = await Promise.all(slices.map(b => b.arrayBuffer()));
+        const t = open[r.db].transaction(r.store, 'readwrite'), o = t.objectStore(r.store);
+        const done = new Promise((res, rej) => { t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); });
+        r.rows.forEach(([k, v]) => o.keyPath === null ? o.put(dec(v, bins), dec(k, bins)) : o.put(dec(v, bins)));
+        await done;
+      } else if (r.t === 'opfs' || r.t === 'cache') try {
+        if (r.t === 'opfs') {
+          let dir = await navigator.storage.getDirectory();
+          for (const part of r.path.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: true });
+          const w = await (await dir.getFileHandle(r.path.at(-1), { create: true })).createWritable();
+          await w.write(slices[0]); await w.close();
+        } else await (await caches.open(r.name)).put(r.url, new Response(slices[0], { headers: r.headers }));
+      } catch (e) { console.error(e); missed++; }
+    }
+    let items = 0; const bad = [];
+    for (const [key, n] of Object.entries(want)) {
+      const [db, store] = JSON.parse(key), have = await rq(open[db].transaction(store).objectStore(store).count());
+      if (db === 'tearminal' ? have < n : have !== n) bad.push(`${db}/${store}`); else items += n;
+    }
+    ls.forEach(([k, v]) => localStorage.setItem(k, v));
+    sessionStorage.setItem('tm.done', bad.length || missed ? `⚠ Import incomplete: ${bad.join(', ')}${missed ? ` ${missed} game files not written` : ''}. Close game tabs and import again.` : `✅ Import checked: ${items} saved items and ${ls.length} settings in place.`);
+    S.confirmLeave = false;
+    location.reload();
+  } catch (e) { console.error(e); msg(`Import failed: ${e.message}` + (started ? ' Import the same file again to finish.' : ' Nothing on this device was replaced.')); }
+  finally { Object.values(open).forEach(c => c.close()); }
+}
+try {
+  const done = sessionStorage.getItem('tm.done');
+  if (done) { sessionStorage.removeItem('tm.done'); const b = h('button', { class: 'btn pri done-note', onclick: () => b.remove() }, done + '  (tap to close)'); document.body.append(b); }
+} catch {}
+async function importZip(f) {   // backups made by earlier versions
   const msg = t => { $('#x-msg').textContent = t; };
   msg('Importing… keep this page open.');
   try {
