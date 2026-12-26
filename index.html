@@ -229,7 +229,6 @@ body{grid-template-columns:1fr;padding-bottom:68px}
 .dim{position:fixed;inset:0;z-index:91;background:#0f0a2ae6;touch-action:none;user-select:none}
 .hud{position:absolute;left:50%;top:calc(12px + env(safe-area-inset-top,0px));translate:-50% 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:max-content;max-width:94vw;color:#fff;font:600 17px 'Fredoka',system-ui,sans-serif}
 .done-note{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:96;width:max-content;max-width:92vw;white-space:normal}
-.busy *,.busy *::before,.busy *::after{animation:none!important}
 </style>
 </head>
 <body>
@@ -1352,7 +1351,6 @@ function meet(dt) {
   }
 }
 function frame(now) {
-  if (window.tmBusy) { frame.last = now; raf = requestAnimationFrame(frame); return; }
   const dt = Math.min(.05, (now - frame.last) / 1000 || .016); frame.last = now; time += dt;
   chars.forEach((c, i) => step(c, i, dt));
   moonP.rotation.y += dt * .15; stars.rotation.y += dt * .004; ring.rotation.z += dt * .01;
@@ -1426,7 +1424,7 @@ applyTheme(S.theme, 1); bind(); sync(); renderCnt(); go('launch'); setUI(S.ui); 
 // ── crew: the three skins as 2D sprites ──────────────────
 let launching = false, lastBtn = null, dragCrew = null, idleT;
 const crewBox = document.body.appendChild(h('div', { id: 'crew', 'aria-hidden': 'true' }));
-const fxOn = () => !window.tmBusy && S.fx && S.ui === 'squad' && !document.hidden && $('#lock')?.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fxOn = () => S.fx && S.ui === 'squad' && !document.hidden && $('#lock')?.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // stickers built from each skin's own pixels: big head, tiny body, rounded corners
 const imgs = SKINS.map(src => Object.assign(new Image(), { src }));
@@ -1641,7 +1639,7 @@ function snow() {
 }
 snow(); setInterval(snow, 350);
 setInterval(() => {
-  if (window.tmBusy || !S.fx || document.hidden || !$('.trio')?.offsetParent) return;
+  if (!S.fx || document.hidden || !$('.trio')?.offsetParent) return;
   const g = pals[Math.floor(Math.random() * 3)], m = ['wave', 'dance', 'flip', 'up', 'hop'][Math.floor(Math.random() * 5)];
   m === 'hop' ? hop(g, 30) : palPose(g, m, m === 'flip' ? 700 : 1400);
 }, 1500);
@@ -1692,7 +1690,7 @@ Promise.all(imgs.map(i => i.decode())).then(paintCursor).catch(() => {});
 let movedAt = 0;
 addEventListener('pointermove', () => { movedAt = performance.now(); }, true);
 setInterval(() => {
-  if (window.tmBusy || performance.now() - movedAt > 8000 || !S.fx || !S.cur || S.cur === 'off' || document.hidden || !$('#lock')?.hidden || !matchMedia('(pointer: fine)').matches) return;
+  if (performance.now() - movedAt > 8000 || !S.fx || !S.cur || S.cur === 'off' || document.hidden || !$('#lock')?.hidden || !matchMedia('(pointer: fine)').matches) return;
   curF = (curF + 1) % 8; paintCursor();
 }, 130);
 addEventListener('change', e => { if (e.target.dataset?.s === 'cur') paintCursor(); });
@@ -1708,7 +1706,7 @@ addEventListener('click', e => {
 const TIPS = ['drop a file!', 'fling me!', 'tap the ground for snacks', 'tap to skip the launch', 'back up in Settings', 'play catch with us!'];
 let tip = 0;
 setInterval(() => {
-  if (window.tmBusy || !S.fx || document.hidden || !$('.trio')?.offsetParent) return;
+  if (!S.fx || document.hidden || !$('.trio')?.offsetParent) return;
   const bubbleEl = h('em', { class: 'say' }, TIPS[tip % TIPS.length]);
   pals[tip++ % 3].append(bubbleEl); setTimeout(() => bubbleEl.remove(), 2800);
 }, 6500);
@@ -1788,16 +1786,14 @@ function dec(v, bins) {
 }
 // The backup is written and read in small batches, so big worlds never sit in memory all at once.
 let xBusy = false;
-const quiet = on => { xBusy = window.tmBusy = on; document.documentElement.classList.toggle('busy', on); if (on) crewBox.replaceChildren(); };
 async function exportAll() {
-  if (xBusy) return; quiet(true); $('#x-out').disabled = true;
+  if (xBusy) return; xBusy = true; $('#x-out').disabled = true;
   const msg = t => { $('#x-msg').textContent = t; }, skipped = [], parts = ['TMBK2'], inside = [];
-  let packed = 0, pending = 0, writing = null;
-  const done = [], text = new TextEncoder();
+  let packed = 0;
   const add = (head, bins = []) => {
-    const sizes = bins.map(b => b.size ?? b.byteLength), json = text.encode(JSON.stringify({ ...head, sizes }));
-    parts.push(new Uint32Array([json.length]), json, ...bins);
-    const n = sizes.reduce((a, b) => a + b, json.length); packed += n; pending += n + 4; return n;
+    const sizes = bins.map(b => b.size ?? b.byteLength), json = new Blob([JSON.stringify({ ...head, sizes })]);
+    parts.push(new Blob([new Uint32Array([json.size]), json, ...bins]));
+    const n = sizes.reduce((a, b) => a + b, json.size); packed += n; return n;
   };
   const late = () => wait(5000).then(() => { throw new Error('busy'); });
   $('#x-done').replaceChildren(); msg('Packing everything…'); lossy.clear();
@@ -1810,36 +1806,30 @@ async function exportAll() {
     } catch (e) {
       console.error(e); handle = w = null; why = e.name;
     }
-    const flush = async last => {
-      if (!last && pending < 32 << 20) return;
-      const blob = new Blob(parts.splice(0)); pending = 0;
-      if (!w) return done.push(blob);
-      await writing; writing = w.write(blob); writing.catch(() => {});
-    };
+    const flush = async () => { if (w && parts.length) await w.write(new Blob(parts.splice(0))); };
     const ls = Object.entries(localStorage); add({ t: 'ls', v: ls }); inside.push(`Settings and drafts: ${ls.length} entries`);
     for (const { name } of await Promise.race([dbList(), late()])) {
-      let added = false, batch = 40;
+      const mark = parts.length;
       try {
         const d = await Promise.race([openDB(name), late()]), stores = [...d.objectStoreNames];
-        added = true; add({ t: 'db', name, version: d.version, stores: stores.map(sn => {
+        add({ t: 'db', name, version: d.version, stores: stores.map(sn => {
           const s = d.transaction(sn).objectStore(sn);
           return { name: sn, keyPath: s.keyPath, auto: s.autoIncrement, idx: [...s.indexNames].map(n => { const x = s.index(n); return [n, x.keyPath, { unique: x.unique, multiEntry: x.multiEntry }]; }) };
         }) });
         let count = 0, bytes = 0;
         for (const sn of stores) { const before = count; for (let after; ;) {
           const s = d.transaction(sn).objectStore(sn), range = after === undefined ? null : IDBKeyRange.lowerBound(after, true);
-          const [keys, vals] = await Promise.all([rq(s.getAllKeys(range, batch)), rq(s.getAll(range, batch))]);
+          const [keys, vals] = await Promise.all([rq(s.getAllKeys(range, 40)), rq(s.getAll(range, 40))]);
           if (!keys.length) break;
           after = keys[keys.length - 1];
           const bins = [], rows = keys.map((k, i) => [enc(k, bins), enc(vals[i], bins)]);
-          const size = add({ t: 'rows', db: name, store: sn, rows }, bins); bytes += size; count += keys.length;
-          batch = Math.max(10, Math.min(1000, Math.round(batch * (16 << 20) / size)));
-          await flush();
+          bytes += add({ t: 'rows', db: name, store: sn, rows }, bins); count += keys.length;
           msg(`Packing ${name}: ${count} items, ${fmt(packed)}`);
         }
         if (count - before !== await rq(d.transaction(sn).objectStore(sn).count())) changed = true; }
         d.close(); inside.push(`${name === 'tearminal' ? 'Library' : name}: ${count} items, ${fmt(bytes)}`);
-      } catch (e) { console.error(e); if (added) throw new Error(`could not read all of ${name}. Close game tabs and export again.`); skipped.push(name); }
+      } catch (e) { console.error(e); parts.length = mark; skipped.push(name); }
+      await flush();
     }
     const root = await navigator.storage?.getDirectory?.().catch(() => null);
     if (root) try {
@@ -1847,7 +1837,7 @@ async function exportAll() {
       const walk = async (dir, path) => {
         for await (const [n, x] of dir.entries()) {
           if (x.kind === 'directory') await walk(x, [...path, n]);
-          else { bytes += add({ t: 'opfs', path: [...path, n] }, [await (await x.getFile()).arrayBuffer()]); msg(`Packing private game files: ${++files}`); await flush(); }
+          else { bytes += add({ t: 'opfs', path: [...path, n] }, [await (await x.getFile()).arrayBuffer()]); msg(`Packing private game files: ${++files}`); }
         }
       };
       await walk(root, []); if (files) inside.push(`Private game files: ${files}, ${fmt(bytes)}`);
@@ -1857,7 +1847,7 @@ async function exportAll() {
         const c = await caches.open(name); let files = 0, bytes = 0;
         for (const req of await c.keys()) {
           const res = await c.match(req); if (res.status !== 200) continue;
-          bytes += add({ t: 'cache', name, url: req.url, headers: [...res.headers] }, [await res.blob()]); files++; await flush();
+          bytes += add({ t: 'cache', name, url: req.url, headers: [...res.headers] }, [await res.blob()]); files++;
         }
         inside.push(`Cache ${name}: ${files} files, ${fmt(bytes)}`);
       } catch (e) { console.error(e); skipped.push(name); }
@@ -1865,43 +1855,36 @@ async function exportAll() {
     add({ t: 'end' });
     const list = () => h('ul', { id: 'x-list', style: 'flex-basis:100%' }, inside.map(t => h('li', {}, t)));
     const warn = (skipped.length ? ' NOT included, could not read: ' + skipped.join(', ') + '. Close game tabs and export again.' : '') + (changed ? ' Saves changed while exporting: close game tabs and export again.' : '') + (lossy.size ? ` Could not fully copy: ${[...lossy].join(', ')}.` : '');
-    await flush(true);
     if (w) {
-      await writing; await w.close(); w = null;
+      await flush(); await w.close(); w = null;
       const saved = await handle.getFile();
       if (!(await saved.slice(-40).text()).includes('"t":"end"')) throw new Error('the saved file is incomplete. Try another folder.');
       $('#x-done').append(list());
       msg(`✅ Saved and checked: ${handle.name} (${fmt(saved.size)}), in the folder you picked.` + warn);
       return;
     }
-    const blob = new Blob(done, { type: 'application/octet-stream' }), name = 'tearminal-backup.tmbk';
+    const blob = new Blob(parts, { type: 'application/octet-stream' }), name = 'tearminal-backup.tmbk';
     const link = h('a', { class: 'btn pri', href: URL.createObjectURL(blob), download: name }, 'Save backup file');
     $('#x-done').append(link, list());
     msg(`Backup ready (${fmt(blob.size)}). Press Save backup file below.` + warn + ` [Save window: ${why || 'not available'}; page: ${location.protocol}${top !== self ? ' inside a frame, which can block saving. Drag index.html into a normal Chrome window' : ''}]`);
     if (why !== 'AbortError') link.click();
   } catch (e) { console.error(e); w?.abort().catch(() => {}); msg('Export failed: ' + e.message); }
-  finally { quiet(false); $('#x-out').disabled = false; }
+  finally { xBusy = false; $('#x-out').disabled = false; }
 }
 async function* records(f) {
-  let buf = new ArrayBuffer(0), start = 0;
-  const read = async (pos, n) => {
-    if (pos < start || pos + n > start + buf.byteLength) { start = pos; buf = await f.slice(pos, pos + Math.max(n, 32 << 20)).arrayBuffer(); }
-    return buf.slice(pos - start, pos - start + n);
-  };
-  const text = new TextDecoder();
   for (let pos = 5; pos < f.size;) {
-    const len = new Uint32Array(await read(pos, 4))[0]; pos += 4;
-    const r = JSON.parse(text.decode(await read(pos, len))); pos += len;
-    const end = r.sizes.reduce((a, b) => a + b, pos);
-    if (end > f.size) throw new Error('cut off');
-    yield [r, pos, read]; pos = end;
+    const len = new Uint32Array(await f.slice(pos, pos + 4).arrayBuffer())[0]; pos += 4;
+    const r = JSON.parse(await f.slice(pos, pos + len).text()); pos += len;
+    const slices = r.sizes.map(n => f.slice(pos, pos += n));
+    if (pos > f.size) throw new Error('cut off');
+    yield [r, slices, pos];
   }
 }
 async function importAll(f) {
   if (await f.slice(0, 5).text() !== 'TMBK2') return importZip(f);
   const msg = t => { $('#x-msg').textContent = t; }, open = {}, dbs = [], want = {};
   let ls = [], last = '', missed = 0, started = false;
-  quiet(true); msg('Checking the backup…');
+  msg('Checking the backup…');
   try {
     try {
       for await (const [r] of records(f)) {
@@ -1926,37 +1909,24 @@ async function importAll(f) {
     }
     started = true;
     for (const r of dbs) if (r.name !== 'tearminal') for (const s of r.stores) await rq(open[r.name].transaction(s.name, 'readwrite').objectStore(s.name).clear());
-    let cur = [], queue = [], queued = 0, writing = Promise.resolve();
-    const put = async () => {
-      await writing; if (!queue.length) return;
-      const jobs = queue; queue = []; queued = 0;
-      const t = open[cur[0]].transaction(cur[1], 'readwrite', { durability: 'relaxed' }), o = t.objectStore(cur[1]);
-      writing = new Promise((res, rej) => { t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); });
-      writing.catch(() => {});
-      for (const [k, v] of jobs) o.keyPath === null ? o.put(v, k) : o.put(v);
-    };
-    const began = performance.now();
-    for await (let [r, pos, read] of records(f)) {
-      const left = Math.ceil((performance.now() - began) / 60000 * (f.size - pos) / pos);
-      msg(`Importing… ${Math.round(pos / f.size * 100)}% (about ${Math.max(1, left)} min left). Keep this tab in front.`);
+    for await (const [r, slices, pos] of records(f)) {
+      msg(`Importing… ${fmt(pos)} of ${fmt(f.size)}`);
       if (r.t === 'ls') ls = r.v;
       else if (r.t === 'rows') {
-        if (r.db !== cur[0] || r.store !== cur[1]) { await put(); cur = [r.db, r.store]; }
-        const bins = [];
-        for (const n of r.sizes) { bins.push(await read(pos, n)); pos += n; queued += n; }
-        for (const [k, v] of r.rows) queue.push([dec(k, bins), dec(v, bins)]);
-        if (queued > 32 << 20 || queue.length > 5000) await put();
+        const bins = await Promise.all(slices.map(b => b.arrayBuffer()));
+        const t = open[r.db].transaction(r.store, 'readwrite'), o = t.objectStore(r.store);
+        const done = new Promise((res, rej) => { t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); });
+        r.rows.forEach(([k, v]) => o.keyPath === null ? o.put(dec(v, bins), dec(k, bins)) : o.put(dec(v, bins)));
+        await done;
       } else if (r.t === 'opfs' || r.t === 'cache') try {
-        const data = f.slice(pos, pos + r.sizes[0]);
         if (r.t === 'opfs') {
           let dir = await navigator.storage.getDirectory();
           for (const part of r.path.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: true });
           const w = await (await dir.getFileHandle(r.path.at(-1), { create: true })).createWritable();
-          await w.write(data); await w.close();
-        } else await (await caches.open(r.name)).put(r.url, new Response(data, { headers: r.headers }));
+          await w.write(slices[0]); await w.close();
+        } else await (await caches.open(r.name)).put(r.url, new Response(slices[0], { headers: r.headers }));
       } catch (e) { console.error(e); missed++; }
     }
-    await put(); await writing;
     let items = 0; const bad = [];
     for (const [key, n] of Object.entries(want)) {
       const [db, store] = JSON.parse(key), have = await rq(open[db].transaction(store).objectStore(store).count());
@@ -1967,7 +1937,7 @@ async function importAll(f) {
     S.confirmLeave = false;
     location.reload();
   } catch (e) { console.error(e); msg(`Import failed: ${e.message}` + (started ? ' Import the same file again to finish.' : ' Nothing on this device was replaced.')); }
-  finally { Object.values(open).forEach(c => c.close()); quiet(false); }
+  finally { Object.values(open).forEach(c => c.close()); }
 }
 try {
   const done = sessionStorage.getItem('tm.done');
