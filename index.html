@@ -311,7 +311,7 @@ f.addEventListener('input',e=>{e.stopPropagation();if(f.value.toLowerCase().ends
   <h1>Editor</h1>
   <p class="lede">Write a page and watch it run. It saves as you type, and console messages show up in Console.</p>
   <div class="seg"><button class="btn on" data-et="html">HTML</button><button class="btn" data-et="css">CSS</button><button class="btn" data-et="js">JS</button></div>
-  <div class="ed"><textarea id="ed" spellcheck="false" aria-label="Code"></textarea><iframe id="edf" title="Live preview" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe></div>
+  <div class="ed"><textarea id="ed" spellcheck="false" aria-label="Code"></textarea><iframe id="edf" title="Live preview" sandbox="allow-downloads allow-scripts allow-same-origin allow-forms allow-modals"></iframe></div>
   <div class="actions"><button class="btn pri" id="ed-go">Launch</button><button class="btn" id="ed-save">Save to library</button><button class="btn" id="ed-run">Refresh preview</button><span class="d">Ctrl/⌘ Enter refreshes</span></div>
 </section>
 
@@ -388,7 +388,7 @@ f.addEventListener('input',e=>{e.stopPropagation();if(f.value.toLowerCase().ends
   <div class="pvbar"><b id="pvt"></b>
     <button class="btn" data-w="375px">Phone</button><button class="btn" data-w="768px">Tablet</button><button class="btn" data-w="100%">Desktop</button>
     <button class="btn" id="pvo">Open in tab</button><button class="ib" id="pvx" title="Close preview"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div class="pvwrap"><iframe id="pvf" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-pointer-lock"></iframe></div>
+  <div class="pvwrap"><iframe id="pvf" sandbox="allow-downloads allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-pointer-lock"></iframe></div>
 </div>
 <div id="dropall" hidden>Drop it anywhere</div>
 <div id="pal" hidden><div class="palbox"><input type="text" id="pq" placeholder="Type a command, theme, UI or file name" autocomplete="off" aria-label="Command palette"><ul id="pl"></ul></div></div>
@@ -697,7 +697,7 @@ async function remove(r) {
   if (!confirm(`Delete "${r.name}" from your library?`)) return;
   lib = lib.filter(x => x !== r); try { await db.del(r.id); } catch {} renderLib(); renderRecent();
 }
-function download(r) { const a = h('a', { href: URL.createObjectURL(r.blob), download: r.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function download(r) { const a = h('a', { href: URL.createObjectURL(r.blob), download: r.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 120000); }
 async function record(src) {
   if (!S.remember) return;
   const now = Date.now();
@@ -1797,8 +1797,16 @@ async function exportAll() {
   };
   const late = () => wait(5000).then(() => { throw new Error('busy'); });
   $('#x-done').replaceChildren(); msg('Packing everything…'); lossy.clear();
-  let changed = false;
+  let changed = false, handle = null, w = null, why = '';
   try {
+    // ask where to save first: Chrome only allows the Save window right after a click
+    if (window.showSaveFilePicker) try {
+      handle = await showSaveFilePicker({ suggestedName: 'tearminal-backup.tmbk' });
+      w = await handle.createWritable();
+    } catch (e) {
+      console.error(e); handle = w = null; why = e.name;
+    }
+    const flush = async () => { if (w && parts.length) await w.write(new Blob(parts.splice(0))); };
     const ls = Object.entries(localStorage); add({ t: 'ls', v: ls }); inside.push(`Settings and drafts: ${ls.length} entries`);
     for (const { name } of await Promise.race([dbList(), late()])) {
       const mark = parts.length;
@@ -1821,6 +1829,7 @@ async function exportAll() {
         if (count - before !== await rq(d.transaction(sn).objectStore(sn).count())) changed = true; }
         d.close(); inside.push(`${name === 'tearminal' ? 'Library' : name}: ${count} items, ${fmt(bytes)}`);
       } catch (e) { console.error(e); parts.length = mark; skipped.push(name); }
+      await flush();
     }
     const root = await navigator.storage?.getDirectory?.().catch(() => null);
     if (root) try {
@@ -1844,15 +1853,22 @@ async function exportAll() {
       } catch (e) { console.error(e); skipped.push(name); }
     }
     add({ t: 'end' });
+    const list = () => h('ul', { id: 'x-list', style: 'flex-basis:100%' }, inside.map(t => h('li', {}, t)));
+    const warn = (skipped.length ? ' NOT included, could not read: ' + skipped.join(', ') + '. Close game tabs and export again.' : '') + (changed ? ' Saves changed while exporting: close game tabs and export again.' : '') + (lossy.size ? ` Could not fully copy: ${[...lossy].join(', ')}.` : '');
+    if (w) {
+      await flush(); await w.close(); w = null;
+      const saved = await handle.getFile();
+      if (!(await saved.slice(-40).text()).includes('"t":"end"')) throw new Error('the saved file is incomplete. Try another folder.');
+      $('#x-done').append(list());
+      msg(`✅ Saved and checked: ${handle.name} (${fmt(saved.size)}), in the folder you picked.` + warn);
+      return;
+    }
     const blob = new Blob(parts, { type: 'application/octet-stream' }), name = 'tearminal-backup.tmbk';
     const link = h('a', { class: 'btn pri', href: URL.createObjectURL(blob), download: name }, 'Save backup file');
-    $('#x-done').append(link);
-    const file = new File([blob], name, { type: blob.type });
-    if (navigator.canShare?.({ files: [file] })) $('#x-done').append(h('button', { class: 'btn', onclick: () => navigator.share({ files: [file] }).catch(() => {}) }, 'Share or save to Files'));
-    $('#x-done').append(h('ul', { id: 'x-list', style: 'flex-basis:100%' }, inside.map(t => h('li', {}, t))));
-    msg(`Backup ready (${fmt(blob.size)}). If it did not download by itself, press Save backup file.` + (skipped.length ? ' NOT included, could not read: ' + skipped.join(', ') + '. Close game tabs and export again.' : '') + (changed ? ' Saves changed while exporting: close game tabs and export again.' : '') + (lossy.size ? ` Could not fully copy: ${[...lossy].join(', ')}.` : '') + (top !== self ? ' This page is inside a frame or viewer, which can block downloads.' : ''));
-    link.click();
-  } catch (e) { console.error(e); msg('Export failed: ' + e.message); }
+    $('#x-done').append(link, list());
+    msg(`Backup ready (${fmt(blob.size)}). Press Save backup file below.` + warn + ` [Save window: ${why || 'not available'}; page: ${location.protocol}${top !== self ? ' inside a frame, which can block saving. Drag index.html into a normal Chrome window' : ''}]`);
+    if (why !== 'AbortError') link.click();
+  } catch (e) { console.error(e); w?.abort().catch(() => {}); msg('Export failed: ' + e.message); }
   finally { xBusy = false; $('#x-out').disabled = false; }
 }
 async function* records(f) {
